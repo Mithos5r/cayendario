@@ -23,6 +23,18 @@ dependencies:
     path: ../packages/middleware
   ui_theme:
     path: ../packages/ui/theme
+  login:
+    path: ../packages/ui/templates/login
+  dashboard:
+    path: ../packages/ui/templates/dashboard
+  calendar:
+    path: ../packages/ui/templates/calendar
+  groups:
+    path: ../packages/ui/templates/groups
+  event_form:
+    path: ../packages/ui/templates/event_form
+  profile:
+    path: ../packages/ui/templates/profile
 
   # Navigation
   go_router: ^14.8.0
