@@ -113,6 +113,62 @@ class LogoutUseCase extends UseCase<UserProfile, LogoutParams, LogoutFailure> {
   }
 }
 
+class LoginWithGoogleUseCase
+    extends UseCase<UserProfile, NoParams, AuthFailure> {
+  const LoginWithGoogleUseCase();
+
+  @override
+  AuthFailure onInvalidParams() => const InvalidCredentialsFailure();
+
+  @override
+  Future<Either<AuthFailure, UserProfile>> execute(NoParams params) {
+    throw UnimplementedError();
+  }
+}
+
+sealed class ForgotPasswordFailure extends Failure {
+  const ForgotPasswordFailure({super.message});
+
+  @override
+  List<Object?> get props => [message];
+}
+
+final class UserNotFoundForResetFailure extends ForgotPasswordFailure {
+  const UserNotFoundForResetFailure()
+      : super(message: 'Usuario no encontrado');
+}
+
+final class SendResetEmailFailure extends ForgotPasswordFailure {
+  const SendResetEmailFailure() : super(message: 'Error al enviar correo');
+}
+
+class ForgotPasswordParams extends Params {
+  const ForgotPasswordParams({required this.email});
+
+  final String email;
+
+  @override
+  bool get isValid => email.isNotEmpty;
+
+  @override
+  List<Object?> get props => [email];
+}
+
+class ForgotPasswordUseCase
+    extends UseCase<UserProfile, ForgotPasswordParams, ForgotPasswordFailure> {
+  const ForgotPasswordUseCase();
+
+  @override
+  ForgotPasswordFailure onInvalidParams() => const SendResetEmailFailure();
+
+  @override
+  Future<Either<ForgotPasswordFailure, UserProfile>> execute(
+    ForgotPasswordParams params,
+  ) {
+    throw UnimplementedError();
+  }
+}
+
 final class GetCurrentUserFailure extends Failure {
   const GetCurrentUserFailure() : super(message: 'No hay sesión activa');
 

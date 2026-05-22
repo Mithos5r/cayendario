@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cool_bedrock/cool_bedrock.dart' hide Group;
 import 'package:domain/domain.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -53,6 +55,24 @@ class AuthRepository {
     }
   }
 
+  Future<Either<ForgotPasswordFailure, UserProfile>> sendPasswordResetEmail(
+    String email,
+  ) async {
+    try {
+      await remoteDataSource.sendPasswordResetEmail(email);
+      return Right(
+        const UserProfile(id: '', email: '', nombre: ''),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        return Left(const UserNotFoundForResetFailure());
+      }
+      return Left(const SendResetEmailFailure());
+    } catch (e) {
+      return Left(const SendResetEmailFailure());
+    }
+  }
+
   Future<Either<LogoutFailure, UserProfile>> logout() async {
     try {
       await remoteDataSource.signOut();
@@ -74,6 +94,13 @@ class AuthRepository {
     } catch (e) {
       return Left(const GetCurrentUserFailure());
     }
+  }
+
+  Stream<UserProfile?> authStateChanges() {
+    return remoteDataSource.authStateChanges().map((user) {
+      if (user == null) return null;
+      return user.toEntity();
+    });
   }
 
   AuthFailure _mapAuthError(FirebaseAuthException e) {

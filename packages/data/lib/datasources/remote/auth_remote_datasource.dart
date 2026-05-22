@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
@@ -50,6 +52,10 @@ class AuthRemoteDataSource {
     return _userToModel(result.user!);
   }
 
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _firebaseAuth.sendPasswordResetEmail(email: email);
+  }
+
   Future<void> signOut() async {
     await _firebaseAuth.signOut();
     await _googleSignIn.signOut();
@@ -59,6 +65,13 @@ class AuthRemoteDataSource {
     final user = _firebaseAuth.currentUser;
     if (user == null) return null;
     return _userToModel(user);
+  }
+
+  Stream<UserModel?> authStateChanges() {
+    return _firebaseAuth.authStateChanges().map((user) {
+      if (user == null) return null;
+      return _userToModel(user);
+    });
   }
 
   UserModel _userToModel(User user) {
