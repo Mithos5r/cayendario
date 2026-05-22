@@ -1,0 +1,144 @@
+{
+  "@@locale": "en",
+  "app_name": "Cayendario",
+  "@app_name": {
+    "description": "The name of the application"
+  },
+
+  "@@auth": {
+    "description": "Authentication screens"
+  },
+  "welcome": "Welcome",
+  "share_events_with_friends": "Share events with your friends",
+  "continue_with_google": "Continue with Google",
+  "or_use_email_password": "Or use email and password",
+  "sign_in": "Sign In",
+  "sign_up": "Sign Up",
+  "create_account": "Create Account",
+  "forgot_password": "Forgot Password",
+  "send_reset_link": "Send Reset Link",
+  "back_to_sign_in": "Back to Sign In",
+  "already_have_account": "Already have an account? Sign In",
+  "dont_have_account": "Don't have an account? Sign Up",
+  "check_your_email": "Check your email",
+  "sign_out": "Sign Out",
+  "enter_your_email": "Enter your email and we'll send you a reset link",
+  "email": "Email",
+  "password": "Password",
+  "confirm_password": "Confirm Password",
+  "name": "Name",
+  "email_hint": "your@email.com",
+  "password_hint": "Your password",
+  "name_hint": "Your full name",
+
+  "@@dashboard": {
+    "description": "Dashboard screen"
+  },
+  "upcoming_events": "Upcoming Events",
+  "your_groups": "Your Groups",
+  "no_upcoming_events": "No upcoming events",
+  "no_groups_yet": "You don't have any groups yet",
+  "create_group": "Create group",
+  "create_event": "Create event",
+  "view_all": "View all",
+  "next_7_days": "Next 7 days",
+
+  "@@calendar": {
+    "description": "Calendar screen"
+  },
+  "no_events_this_day": "No events this day",
+  "more_details": "More details →",
+  "all_day": "All day",
+  "add_event": "Add event",
+  "calendar": "Calendar",
+
+  "@@groups": {
+    "description": "Groups screens"
+  },
+  "groups": "Groups",
+  "invite_members": "Invite members",
+  "leave_group": "Leave group",
+  "copy_code": "Copy code",
+  "invitation_code": "Invitation code",
+  "members": "Members",
+  "member_count": "{count} members",
+  "@member_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "create_new_group": "Create new group",
+  "group_name_hint": "Group name",
+  "group_description_hint": "Description (optional)",
+  "invite_by_email": "Invite by email",
+  "send_invitation": "Send invitation",
+  "leave_group_confirmation": "Are you sure you want to leave this group?",
+  "copied_to_clipboard": "Copied to clipboard",
+
+  "@@event_form": {
+    "description": "Event form screen"
+  },
+  "event_name": "Event name",
+  "description": "Description",
+  "date": "Date",
+  "time": "Time",
+  "location": "Location",
+  "color": "Color",
+  "more_options": "More options",
+  "has_end_date": "Has end date?",
+  "notify_before": "Notify before",
+  "create_event_title": "Create event",
+  "save_changes": "Save changes",
+  "accept": "Accept",
+  "decline": "Decline",
+  "back": "Back",
+  "invite_people": "Invite people",
+  "invite_groups": "Invite groups",
+  "minutes": "minutes",
+  "minute": "minute",
+  "event_name_required": "Event name is required",
+  "date_required": "Date is required",
+  "end_date": "End date",
+  "event_created": "Event created successfully",
+  "event_updated": "Event updated successfully",
+  "event_deleted": "Event deleted successfully",
+  "invitation_responded": "Invitation updated",
+
+  "@@profile": {
+    "description": "Profile screen"
+  },
+  "profile": "Profile",
+  "edit_profile": "Edit profile",
+  "about": "About",
+  "theme": "Theme",
+  "light": "Light",
+  "dark": "Dark",
+  "system": "System",
+  "version": "Version",
+  "are_you_sure": "Are you sure?",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "save": "Save",
+  "take_photo": "Take photo",
+  "choose_from_gallery": "Choose from gallery",
+  "change_photo": "Change photo",
+  "profile_updated": "Profile updated",
+  "logout_confirmation": "Are you sure you want to sign out?",
+  "logout": "Logout",
+
+  "@@general": {
+    "description": "General strings"
+  },
+  "error": "Error",
+  "loading": "Loading",
+  "retry": "Retry",
+  "delete": "Delete",
+  "ok": "OK",
+  "close": "Close",
+  "search": "Search",
+  "no_results": "No results",
+  "unknown_error": "Something went wrong. Please try again.",
+  "no_internet": "No internet connection"
+}

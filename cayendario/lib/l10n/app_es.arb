@@ -1,0 +1,144 @@
+{
+  "@@locale": "es",
+  "app_name": "Cayendario",
+  "@app_name": {
+    "description": "El nombre de la aplicación"
+  },
+
+  "@@auth": {
+    "description": "Pantallas de autenticación"
+  },
+  "welcome": "Bienvenido",
+  "share_events_with_friends": "Comparte eventos con tus amigos",
+  "continue_with_google": "Continuar con Google",
+  "or_use_email_password": "O usa email y contraseña",
+  "sign_in": "Iniciar sesión",
+  "sign_up": "Registrarse",
+  "create_account": "Crear cuenta",
+  "forgot_password": "Olvidé mi contraseña",
+  "send_reset_link": "Enviar enlace de recuperación",
+  "back_to_sign_in": "Volver a iniciar sesión",
+  "already_have_account": "¿Ya tienes cuenta? Inicia sesión",
+  "dont_have_account": "¿No tienes cuenta? Regístrate",
+  "check_your_email": "Revisa tu correo electrónico",
+  "sign_out": "Cerrar sesión",
+  "enter_your_email": "Ingresa tu email y te enviaremos un enlace de recuperación",
+  "email": "Correo electrónico",
+  "password": "Contraseña",
+  "confirm_password": "Confirmar contraseña",
+  "name": "Nombre",
+  "email_hint": "tu@correo.com",
+  "password_hint": "Tu contraseña",
+  "name_hint": "Tu nombre completo",
+
+  "@@dashboard": {
+    "description": "Pantalla de inicio"
+  },
+  "upcoming_events": "Próximos eventos",
+  "your_groups": "Tus grupos",
+  "no_upcoming_events": "No tienes eventos próximos",
+  "no_groups_yet": "Todavía no tienes grupos",
+  "create_group": "Crear grupo",
+  "create_event": "Crear evento",
+  "view_all": "Ver todo",
+  "next_7_days": "Próximos 7 días",
+
+  "@@calendar": {
+    "description": "Pantalla de calendario"
+  },
+  "no_events_this_day": "No hay eventos este día",
+  "more_details": "Más detalles →",
+  "all_day": "Todo el día",
+  "add_event": "Añadir evento",
+  "calendar": "Calendario",
+
+  "@@groups": {
+    "description": "Pantallas de grupos"
+  },
+  "groups": "Grupos",
+  "invite_members": "Invitar miembros",
+  "leave_group": "Salir del grupo",
+  "copy_code": "Copiar código",
+  "invitation_code": "Código de invitación",
+  "members": "Miembros",
+  "member_count": "{count} miembros",
+  "@member_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "create_new_group": "Crear nuevo grupo",
+  "group_name_hint": "Nombre del grupo",
+  "group_description_hint": "Descripción (opcional)",
+  "invite_by_email": "Invitar por email",
+  "send_invitation": "Enviar invitación",
+  "leave_group_confirmation": "¿Estás seguro de que quieres salir del grupo?",
+  "copied_to_clipboard": "Copiado al portapapeles",
+
+  "@@event_form": {
+    "description": "Pantalla de formulario de evento"
+  },
+  "event_name": "Nombre del evento",
+  "description": "Descripción",
+  "date": "Fecha",
+  "time": "Hora",
+  "location": "Ubicación",
+  "color": "Color",
+  "more_options": "Más opciones",
+  "has_end_date": "¿Tiene fecha fin?",
+  "notify_before": "Notificar antes",
+  "create_event_title": "Crear evento",
+  "save_changes": "Guardar cambios",
+  "accept": "Aceptar",
+  "decline": "Rechazar",
+  "back": "Volver",
+  "invite_people": "Invitar personas",
+  "invite_groups": "Invitar grupos",
+  "minutes": "minutos",
+  "minute": "minuto",
+  "event_name_required": "El nombre del evento es obligatorio",
+  "date_required": "La fecha es obligatoria",
+  "end_date": "Fecha fin",
+  "event_created": "Evento creado correctamente",
+  "event_updated": "Evento actualizado correctamente",
+  "event_deleted": "Evento eliminado correctamente",
+  "invitation_responded": "Invitación actualizada",
+
+  "@@profile": {
+    "description": "Pantalla de perfil"
+  },
+  "profile": "Perfil",
+  "edit_profile": "Editar perfil",
+  "about": "Acerca de",
+  "theme": "Tema",
+  "light": "Claro",
+  "dark": "Oscuro",
+  "system": "Sistema",
+  "version": "Versión",
+  "are_you_sure": "¿Estás seguro?",
+  "cancel": "Cancelar",
+  "confirm": "Confirmar",
+  "save": "Guardar",
+  "take_photo": "Tomar foto",
+  "choose_from_gallery": "Elegir de la galería",
+  "change_photo": "Cambiar foto",
+  "profile_updated": "Perfil actualizado",
+  "logout_confirmation": "¿Estás seguro de que quieres cerrar sesión?",
+  "logout": "Cerrar sesión",
+
+  "@@general": {
+    "description": "Textos generales"
+  },
+  "error": "Error",
+  "loading": "Cargando",
+  "retry": "Reintentar",
+  "delete": "Eliminar",
+  "ok": "Aceptar",
+  "close": "Cerrar",
+  "search": "Buscar",
+  "no_results": "Sin resultados",
+  "unknown_error": "Algo salió mal. Inténtalo de nuevo.",
+  "no_internet": "Sin conexión a internet"
+}
