@@ -1,2 +1,13 @@
-/// Data layer
-library data;
+export 'database_manager.dart';
+export 'datasources/local/event_local_datasource.dart';
+export 'datasources/local/group_local_datasource.dart';
+export 'datasources/remote/auth_remote_datasource.dart';
+export 'datasources/remote/event_remote_datasource.dart';
+export 'datasources/remote/group_remote_datasource.dart';
+export 'init.dart';
+export 'models/event_model.dart';
+export 'models/group_model.dart';
+export 'models/user_model.dart';
+export 'repositories/auth_repository.dart';
+export 'repositories/event_repository.dart';
+export 'repositories/group_repository.dart';
