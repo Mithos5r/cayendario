@@ -134,3 +134,75 @@ class GetCurrentUserUseCase
     throw UnimplementedError();
   }
 }
+
+final class UpdateProfileFailure extends Failure {
+  const UpdateProfileFailure() : super(message: 'Error al actualizar perfil');
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class UpdateProfileParams extends Params {
+  const UpdateProfileParams({
+    required this.nombre,
+    this.fotoUrl,
+  });
+
+  final String nombre;
+  final String? fotoUrl;
+
+  @override
+  bool get isValid => nombre.isNotEmpty;
+
+  @override
+  List<Object?> get props => [nombre, fotoUrl];
+}
+
+class UpdateProfileUseCase
+    extends UseCase<UserProfile, UpdateProfileParams, UpdateProfileFailure> {
+  const UpdateProfileUseCase();
+
+  @override
+  UpdateProfileFailure onInvalidParams() => const UpdateProfileFailure();
+
+  @override
+  Future<Either<UpdateProfileFailure, UserProfile>> execute(
+    UpdateProfileParams params,
+  ) {
+    throw UnimplementedError();
+  }
+}
+
+final class UploadPhotoFailure extends Failure {
+  const UploadPhotoFailure() : super(message: 'Error al subir foto');
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class UploadPhotoParams extends Params {
+  const UploadPhotoParams({required this.imagePath});
+
+  final String imagePath;
+
+  @override
+  bool get isValid => imagePath.isNotEmpty;
+
+  @override
+  List<Object?> get props => [imagePath];
+}
+
+class UploadPhotoUseCase
+    extends UseCase<UserProfile, UploadPhotoParams, UploadPhotoFailure> {
+  const UploadPhotoUseCase();
+
+  @override
+  UploadPhotoFailure onInvalidParams() => const UploadPhotoFailure();
+
+  @override
+  Future<Either<UploadPhotoFailure, UserProfile>> execute(
+    UploadPhotoParams params,
+  ) {
+    throw UnimplementedError();
+  }
+}
