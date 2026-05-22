@@ -1,0 +1,2 @@
+/// Domain layer
+library domain;

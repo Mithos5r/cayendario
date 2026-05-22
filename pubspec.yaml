@@ -1,0 +1,38 @@
+name: cayendario_workspace
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.3
+
+dev_dependencies:
+  melos: ^7.3.0
+
+workspace:
+  - packages/domain
+  - packages/data
+  - packages/middleware
+  - packages/ui/theme
+  - packages/ui/templates/login
+  - packages/ui/templates/dashboard
+  - packages/ui/templates/calendar
+  - packages/ui/templates/groups
+  - packages/ui/templates/event_form
+  - packages/ui/templates/profile
+  - cayendario
+
+dependency_overrides:
+  meta: ^1.18.1
+
+melos:
+  scripts:
+    analyze:
+      run: melos exec -- dart analyze --fatal-infos
+      description: Analyze all packages
+
+    test:
+      run: melos exec -- flutter test --no-pub
+      description: Run tests in all packages
+
+    build_runner:
+      run: melos exec -- dart run build_runner build --delete-conflicting-outputs
+      description: Run build_runner in all packages

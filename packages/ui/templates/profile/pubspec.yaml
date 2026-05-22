@@ -1,0 +1,25 @@
+name: profile
+description: Cayendario profile feature
+version: 0.0.1
+publish_to: 'none'
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.0
+  ui_theme:
+    path: ../../theme
+  domain:
+    path: ../../../domain
+  middleware:
+    path: ../../../middleware
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.0

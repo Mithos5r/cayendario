@@ -1,0 +1,2 @@
+/// Groups feature
+library groups;

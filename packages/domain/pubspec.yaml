@@ -1,0 +1,17 @@
+name: domain
+description: Cayendario domain layer - entities and abstract use cases
+version: 0.0.1
+publish_to: 'none'
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  cool_bedrock: ^2.0.0
+  equatable: ^2.0.7
+  fpdart: ^1.2.0
+
+dev_dependencies:
+  test: ^1.28.0

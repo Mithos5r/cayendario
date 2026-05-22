@@ -1,0 +1,14 @@
+name: ui_theme
+description: Cayendario theme package - colors and theme data
+version: 0.0.1
+publish_to: 'none'
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.2.0
