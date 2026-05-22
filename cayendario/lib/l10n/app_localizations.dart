@@ -656,6 +656,54 @@ abstract class AppLocalizations {
   /// **'Logout'**
   String get logout;
 
+  /// No description provided for @event_invitation_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Event invitation'**
+  String get event_invitation_title;
+
+  /// No description provided for @event_invitation_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to {event}'**
+  String event_invitation_body(String name, String event);
+
+  /// No description provided for @event_reminder_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Event reminder'**
+  String get event_reminder_title;
+
+  /// No description provided for @event_reminder_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{event} starts in {minutes} minutes'**
+  String event_reminder_body(String event, int minutes);
+
+  /// No description provided for @group_invitation_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Group invitation'**
+  String get group_invitation_title;
+
+  /// No description provided for @group_invitation_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to join {group}'**
+  String group_invitation_body(String name, String group);
+
+  /// No description provided for @event_updated_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Event updated'**
+  String get event_updated_title;
+
+  /// No description provided for @event_updated_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{event} has been updated by {name}'**
+  String event_updated_body(String event, String name);
+
   /// No description provided for @error.
   ///
   /// In en, this message translates to:

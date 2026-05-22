@@ -292,6 +292,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Logout';
 
   @override
+  String get event_invitation_title => 'Event invitation';
+
+  @override
+  String event_invitation_body(String name, String event) {
+    return '$name invited you to $event';
+  }
+
+  @override
+  String get event_reminder_title => 'Event reminder';
+
+  @override
+  String event_reminder_body(String event, int minutes) {
+    return '$event starts in $minutes minutes';
+  }
+
+  @override
+  String get group_invitation_title => 'Group invitation';
+
+  @override
+  String group_invitation_body(String name, String group) {
+    return '$name invited you to join $group';
+  }
+
+  @override
+  String get event_updated_title => 'Event updated';
+
+  @override
+  String event_updated_body(String event, String name) {
+    return '$event has been updated by $name';
+  }
+
+  @override
   String get error => 'Error';
 
   @override

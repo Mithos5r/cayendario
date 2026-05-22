@@ -1,6 +1,8 @@
 /// Middleware layer
 library middleware;
 
+export 'reminder_scheduler.dart';
+export 'schedulers/noop_reminder_scheduler.dart';
 export 'mappers/event_mapper.dart';
 export 'mappers/group_mapper.dart';
 export 'mappers/user_mapper.dart';
@@ -23,3 +25,5 @@ export 'usecases/register_middleware.dart';
 export 'usecases/update_event_middleware.dart';
 export 'usecases/update_profile_middleware.dart';
 export 'usecases/upload_photo_middleware.dart';
+export 'usecases/save_fcm_token_middleware.dart';
+export 'usecases/remove_fcm_token_middleware.dart';

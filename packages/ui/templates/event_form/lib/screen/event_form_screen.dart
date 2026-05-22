@@ -455,7 +455,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     setState(() => _isReadOnly = true);
     if (widget.eventId == null) {
       final useCase = getIt<CreateEventMiddleware>();
-      await useCase.execute(
+      final result = await useCase.execute(
         CreateEventParams(
           nombre: _nombreController.text.trim(),
           fecha: _fecha,
@@ -492,6 +492,15 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                   .toList()
               : [],
         ),
+      );
+      result.fold(
+        (_) {},
+        (event) async {
+          try {
+            final scheduler = getIt<ReminderScheduler>();
+            await scheduler.scheduleForEvent(event);
+          } catch (_) {}
+        },
       );
     } else {
       final useCase = getIt<UpdateEventMiddleware>();

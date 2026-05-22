@@ -17,8 +17,20 @@ class GroupRemoteDataSource {
     final doc = await _groups.add(group.toMap());
     await doc.collection('members').doc(group.adminId).set({
       'fechaUnion': DateTime.now(),
+      'addedBy': group.adminId,
     });
     return GroupModel.fromEntity(group.toEntity().copyWith(id: doc.id));
+  }
+
+  Future<void> addMember(
+    String groupId,
+    String userId,
+    String addedBy,
+  ) async {
+    await _groups.doc(groupId).collection('members').doc(userId).set({
+      'fechaUnion': DateTime.now(),
+      'addedBy': addedBy,
+    });
   }
 
   Future<GroupModel> getGroup(String id) async {

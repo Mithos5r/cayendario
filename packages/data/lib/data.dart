@@ -11,3 +11,4 @@ export 'models/user_model.dart';
 export 'repositories/auth_repository.dart';
 export 'repositories/event_repository.dart';
 export 'repositories/group_repository.dart';
+export 'repositories/notification_repository.dart';

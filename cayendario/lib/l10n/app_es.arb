@@ -128,6 +128,42 @@
   "logout_confirmation": "¿Estás seguro de que quieres cerrar sesión?",
   "logout": "Cerrar sesión",
 
+  "@@notifications": {
+    "description": "Textos de notificaciones"
+  },
+  "event_invitation_title": "Invitación a evento",
+  "event_invitation_body": "{name} te invitó a {event}",
+  "@event_invitation_body": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "event": { "type": "String" }
+    }
+  },
+  "event_reminder_title": "Recordatorio de evento",
+  "event_reminder_body": "{event} comienza en {minutes} minutos",
+  "@event_reminder_body": {
+    "placeholders": {
+      "event": { "type": "String" },
+      "minutes": { "type": "int" }
+    }
+  },
+  "group_invitation_title": "Invitación a grupo",
+  "group_invitation_body": "{name} te invitó a unirte a {group}",
+  "@group_invitation_body": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "group": { "type": "String" }
+    }
+  },
+  "event_updated_title": "Evento actualizado",
+  "event_updated_body": "{event} fue actualizado por {name}",
+  "@event_updated_body": {
+    "placeholders": {
+      "event": { "type": "String" },
+      "name": { "type": "String" }
+    }
+  },
+
   "@@general": {
     "description": "Textos generales"
   },

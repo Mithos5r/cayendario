@@ -60,6 +60,7 @@ dependencies:
 
   # Notifications
   flutter_local_notifications: ^18.0.0
+  timezone: ^0.9.4
 
   # Utilities
   intl: ^0.20.0
