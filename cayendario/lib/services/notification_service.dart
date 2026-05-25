@@ -61,12 +61,24 @@ class NotificationService {
       sound: true,
     );
 
-    final token = await messaging.getToken();
-    if (token != null) {
-      await _saveToken(token);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await messaging.getAPNSToken();
     }
 
-    messaging.onTokenRefresh.listen(_saveToken);
+    try {
+      final token = await messaging.getToken();
+      if (token != null) {
+        await _saveToken(token);
+      }
+    } catch (_) {
+      // APNS token not available on iOS simulator - expected
+    }
+
+    try {
+      await messaging.setAutoInitEnabled(true);
+    } catch (_) {}
+
+    messaging.onTokenRefresh.listen((token) => _saveToken(token));
 
     FirebaseMessaging.onMessage.listen(_onForegroundMessage);
 
