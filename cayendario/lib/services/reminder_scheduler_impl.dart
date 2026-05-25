@@ -1,8 +1,10 @@
 import 'package:domain/domain.dart';
+import 'package:injectable/injectable.dart';
 import 'package:middleware/middleware.dart';
 
 import 'notification_service.dart';
 
+@LazySingleton(as: ReminderScheduler)
 class AppReminderScheduler implements ReminderScheduler {
   @override
   Future<void> scheduleForEvent(Event event) async {
@@ -20,5 +22,10 @@ class AppReminderScheduler implements ReminderScheduler {
       body: 'El evento "${event.nombre}" comienza pronto',
       scheduledDate: scheduledDate,
     );
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    await NotificationService.instance.cancelAllReminders();
   }
 }

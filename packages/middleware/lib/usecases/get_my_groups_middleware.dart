@@ -3,7 +3,7 @@ import 'package:data/data.dart';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 
-@LazySingleton()
+@LazySingleton(as: GetMyGroupsUseCase)
 class GetMyGroupsMiddleware extends GetMyGroupsUseCase {
   GetMyGroupsMiddleware({required this.groupRepository});
 

@@ -2,7 +2,6 @@ import 'package:cool_bedrock/cool_bedrock.dart' hide Group;
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
-import 'package:middleware/middleware.dart';
 
 final getIt = GetIt.instance;
 
@@ -41,7 +40,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<void> checkAuthState() async {
     state = state.copyWith(isLoading: true);
-    final useCase = getIt<GetCurrentUserMiddleware>();
+    final useCase = getIt<GetCurrentUserUseCase>();
     final result = await useCase.execute(const NoParams());
     result.fold(
       (_) => state = const AuthState(status: AuthStatus.unauthenticated),
@@ -54,7 +53,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<String?> login(String email, String password) async {
     state = state.copyWith(isLoading: true, error: null);
-    final useCase = getIt<LoginMiddleware>();
+    final useCase = getIt<LoginUseCase>();
     final result = await useCase.execute(
       LoginParams(email: email, password: password),
     );
@@ -78,7 +77,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<String?> loginWithGoogle() async {
     state = state.copyWith(isLoading: true, error: null);
-    final useCase = getIt<LoginWithGoogleMiddleware>();
+    final useCase = getIt<LoginWithGoogleUseCase>();
     final result = await useCase.execute(const NoParams());
     return result.fold(
       (failure) {
@@ -104,7 +103,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     String password,
   ) async {
     state = state.copyWith(isLoading: true, error: null);
-    final useCase = getIt<RegisterMiddleware>();
+    final useCase = getIt<RegisterUseCase>();
     final result = await useCase.execute(
       RegisterParams(nombre: nombre, email: email, password: password),
     );
@@ -128,7 +127,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   Future<String?> forgotPassword(String email) async {
     state = state.copyWith(isLoading: true, error: null);
-    final useCase = getIt<ForgotPasswordMiddleware>();
+    final useCase = getIt<ForgotPasswordUseCase>();
     final result = await useCase.execute(
       ForgotPasswordParams(email: email),
     );
@@ -148,7 +147,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   Future<void> logout() async {
-    final useCase = getIt<LogoutMiddleware>();
+    final useCase = getIt<LogoutUseCase>();
     await useCase.execute(const LogoutParams());
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
@@ -160,5 +159,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
 final authNotifierProvider =
     StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier();
+  final notifier = AuthNotifier();
+  notifier.checkAuthState();
+  return notifier;
 });

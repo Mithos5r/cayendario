@@ -18,12 +18,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _emailFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
+  }
+
+  void _submitEmailForm() {
+    if (_formKey.currentState?.validate() ?? false) {
+      ref.read(authNotifierProvider.notifier).login(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+    }
   }
 
   @override
@@ -42,7 +55,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ref.read(authNotifierProvider.notifier).clearError();
       }
       if (next.status == AuthStatus.authenticated && prev?.status != AuthStatus.authenticated) {
-        context.go('/');
+        context.go('/dashboard');
       }
     });
 
@@ -145,102 +158,103 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildEmailForm(ColorScheme colors, AuthState authState) {
     return Form(
       key: _formKey,
-      child: Column(
-        key: const ValueKey('email_form'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(20),
+      child: AutofillGroup(
+        child: Column(
+          key: const ValueKey('email_form'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                Icons.mail_outline_rounded,
+                size: 40,
+                color: colors.onPrimaryContainer,
+              ),
             ),
-            child: Icon(
-              Icons.mail_outline_rounded,
-              size: 40,
-              color: colors.onPrimaryContainer,
+            const SizedBox(height: 24),
+            Text(
+              'Iniciar sesión',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: colors.onSurface,
+                  ),
             ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Iniciar sesión',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: colors.onSurface,
-                ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Ingresa tu email y contraseña',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-          ),
-          const SizedBox(height: 32),
-          AuthTextField(
-            controller: _emailController,
-            label: 'Email',
-            hintText: 'tu@email.com',
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            prefixIcon: Icons.email_outlined,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Ingresa tu email';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 16),
-          AuthTextField(
-            controller: _passwordController,
-            label: 'Contraseña',
-            hintText: '••••••••',
-            obscureText: true,
-            textInputAction: TextInputAction.done,
-            prefixIcon: Icons.lock_outlined,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Ingresa tu contraseña';
-              }
-              return null;
-            },
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: authState.isLoading
-                  ? null
-                  : () async {
-                      if (_formKey.currentState?.validate() ?? false) {
-                        await ref
-                            .read(authNotifierProvider.notifier)
-                            .login(_emailController.text.trim(),
-                                _passwordController.text);
-                      }
-                    },
-              child: authState.isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text('Iniciar sesión'),
+            const SizedBox(height: 8),
+            Text(
+              'Ingresa tu email y contraseña',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
             ),
-          ),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: () => setState(() => _showEmailForm = false),
-            child: Text(
-              'Volver',
-              style: TextStyle(color: colors.onSurfaceVariant),
+            const SizedBox(height: 32),
+            AuthTextField(
+              controller: _emailController,
+              label: 'Email',
+              hintText: 'tu@email.com',
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              prefixIcon: Icons.email_outlined,
+              autofillHints: const [AutofillHints.email],
+              focusNode: _emailFocusNode,
+              onFieldSubmitted: (_) => _passwordFocusNode.requestFocus(),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Ingresa tu email';
+                }
+                return null;
+              },
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            AuthTextField(
+              controller: _passwordController,
+              label: 'Contraseña',
+              hintText: '••••••••',
+              obscureText: true,
+              textInputAction: TextInputAction.done,
+              prefixIcon: Icons.lock_outlined,
+              autofillHints: const [AutofillHints.password],
+              focusNode: _passwordFocusNode,
+              onFieldSubmitted: (_) => _submitEmailForm(),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Ingresa tu contraseña';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: authState.isLoading
+                    ? null
+                    : _submitEmailForm,
+                child: authState.isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Iniciar sesión'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () => setState(() => _showEmailForm = false),
+              child: Text(
+                'Volver',
+                style: TextStyle(color: colors.onSurfaceVariant),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -7,4 +7,7 @@ class NoopReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> scheduleForEvent(Event event) async {}
+
+  @override
+  Future<void> cancelAll() async {}
 }

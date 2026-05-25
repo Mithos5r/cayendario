@@ -23,19 +23,23 @@ class DashboardScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(upcomingEventsProvider.future).then(
               (_) => ref.refresh(myGroupsProvider.future),
             ),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
-          children: [
-            _buildUpcomingEventsSection(context, theme, colors, upcomingAsync),
-            const SizedBox(height: 24),
-            _buildGroupsSection(context, theme, colors, groupsAsync),
-            const SizedBox(height: 24),
-            _buildMiniCalendarSection(context, theme, colors),
-          ],
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+            children: [
+              _buildUpcomingEventsSection(context, theme, colors, upcomingAsync),
+              const SizedBox(height: 24),
+              _buildGroupsSection(context, theme, colors, groupsAsync),
+              const SizedBox(height: 24),
+              _buildMiniCalendarSection(context, theme, colors),
+            ],
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go('/event/add'),
+        onPressed: () => context.push('/event/add'),
+        tooltip: 'Crear evento',
+        heroTag: 'dashboard_fab',
         child: const Icon(Icons.add),
       ),
     );
@@ -100,7 +104,7 @@ class DashboardScreen extends ConsumerWidget {
                   fecha: event.fecha,
                   hora: event.hora,
                   color: event.color,
-                  onTap: () => context.go('/event/${event.id}'),
+                  onTap: () => context.push('/event/${event.id}'),
                 );
               }).toList(),
             );
@@ -159,7 +163,7 @@ class DashboardScreen extends ConsumerWidget {
                         const SizedBox(height: 8),
                         FilledButton.tonal(
                           onPressed: () => context.go('/groups'),
-                          child: const Text('Crear grupo'),
+                          child: const Text('Descubrir grupos'),
                         ),
                       ],
                     ),
@@ -179,7 +183,7 @@ class DashboardScreen extends ConsumerWidget {
                     nombre: group.nombre,
                     fotoUrl: group.fotoUrl,
                     color: group.color,
-                    onTap: () => context.go('/group/${group.id}'),
+                    onTap: () => context.push('/group/${group.id}'),
                   );
                 },
               ),

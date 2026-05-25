@@ -5,7 +5,7 @@ import 'package:data/data.dart';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 
-@LazySingleton()
+@LazySingleton(as: GetCurrentUserUseCase)
 class GetCurrentUserMiddleware extends GetCurrentUserUseCase {
   GetCurrentUserMiddleware({required this.authRepository});
 

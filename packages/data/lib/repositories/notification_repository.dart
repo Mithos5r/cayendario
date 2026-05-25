@@ -34,4 +34,15 @@ class NotificationRepository {
       return Left(const RemoveFcmTokenFailure());
     }
   }
+
+  Future<Either<RemoveFcmTokenFailure, Success>> removeAllFcmTokensForUser(
+    String userId,
+  ) async {
+    try {
+      await remoteDataSource.removeAllFcmTokensForUser(userId);
+      return const Right(Success());
+    } catch (e) {
+      return Left(const RemoveFcmTokenFailure());
+    }
+  }
 }

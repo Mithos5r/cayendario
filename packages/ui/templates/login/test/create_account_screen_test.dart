@@ -5,6 +5,9 @@ import 'package:login/login.dart';
 
 Widget createTestWidget() {
   return ProviderScope(
+    overrides: [
+      authNotifierProvider.overrideWith((ref) => AuthNotifier()),
+    ],
     child: MaterialApp(
       home: CreateAccountScreen(),
     ),

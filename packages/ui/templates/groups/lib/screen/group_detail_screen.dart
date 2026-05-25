@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:middleware/middleware.dart';
 
 import '../providers/groups_provider.dart';
 
@@ -32,7 +31,8 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
     final groupAsync = ref.watch(groupDetailProvider(widget.groupId));
 
     return Scaffold(
-      body: groupAsync.when(
+      body: SafeArea(
+        child: groupAsync.when(
         data: (group) {
           if (group == null) {
             return Center(
@@ -212,6 +212,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
               style: TextStyle(color: colors.error)),
         ),
       ),
+      ),
     );
   }
 
@@ -247,7 +248,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                 onPressed: () async {
                   final email = _inviteEmailController.text.trim();
                   if (email.isEmpty) return;
-                  final useCase = getIt<InviteToGroupMiddleware>();
+                  final useCase = getIt<InviteToGroupUseCase>();
                   await useCase.execute(
                     InviteToGroupParams(
                       groupId: widget.groupId,
@@ -284,7 +285,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
           ),
           FilledButton(
             onPressed: () async {
-              final useCase = getIt<LeaveGroupMiddleware>();
+              final useCase = getIt<LeaveGroupUseCase>();
               await useCase.execute(
                 LeaveGroupParams(groupId: widget.groupId),
               );

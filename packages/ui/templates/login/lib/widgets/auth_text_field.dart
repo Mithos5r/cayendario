@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class AuthTextField extends StatelessWidget {
+class AuthTextField extends StatefulWidget {
   const AuthTextField({
     super.key,
     required this.controller,
@@ -14,6 +14,9 @@ class AuthTextField extends StatelessWidget {
     this.prefixIcon,
     this.autofocus = false,
     this.inputFormatters,
+    this.onFieldSubmitted,
+    this.focusNode,
+    this.autofillHints,
   });
 
   final TextEditingController controller;
@@ -26,28 +29,58 @@ class AuthTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final bool autofocus;
   final List<TextInputFormatter>? inputFormatters;
+  final void Function(String)? onFieldSubmitted;
+  final FocusNode? focusNode;
+  final Iterable<String>? autofillHints;
+
+  @override
+  State<AuthTextField> createState() => _AuthTextFieldState();
+}
+
+class _AuthTextFieldState extends State<AuthTextField> {
+  late bool _obscured;
+
+  @override
+  void initState() {
+    super.initState();
+    _obscured = widget.obscureText;
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return TextFormField(
-      controller: controller,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      textInputAction: textInputAction,
-      autofocus: autofocus,
-      inputFormatters: inputFormatters,
+      controller: widget.controller,
+      obscureText: _obscured,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      autofocus: widget.autofocus,
+      inputFormatters: widget.inputFormatters,
+      onFieldSubmitted: widget.onFieldSubmitted,
+      focusNode: widget.focusNode,
+      autofillHints: widget.autofillHints,
       style: TextStyle(color: colors.onSurface),
       decoration: InputDecoration(
-        labelText: label,
-        hintText: hintText,
+        labelText: widget.label,
+        hintText: widget.hintText,
         labelStyle: TextStyle(color: colors.onSurfaceVariant),
-        hintStyle: TextStyle(color: colors.onSurfaceVariant.withValues(alpha: 0.6)),
-        prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: colors.onSurfaceVariant)
+        hintStyle: TextStyle(
+          color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+        ),
+        prefixIcon: widget.prefixIcon != null
+            ? Icon(widget.prefixIcon, color: colors.onSurfaceVariant)
+            : null,
+        suffixIcon: widget.obscureText
+            ? IconButton(
+                icon: Icon(
+                  _obscured ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  color: colors.onSurfaceVariant,
+                ),
+                onPressed: () => setState(() => _obscured = !_obscured),
+              )
             : null,
       ),
-      validator: validator,
+      validator: widget.validator,
     );
   }
 }

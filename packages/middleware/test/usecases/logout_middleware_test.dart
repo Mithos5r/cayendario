@@ -8,20 +8,36 @@ import 'package:middleware/middleware.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
+class MockNotificationRepository extends Mock
+    implements NotificationRepository {}
+
 void main() {
-  late MockAuthRepository mockRepo;
+  late MockAuthRepository mockAuthRepo;
+  late MockNotificationRepository mockNotificationRepo;
   late LogoutMiddleware middleware;
 
   setUp(() {
-    mockRepo = MockAuthRepository();
-    middleware = LogoutMiddleware(authRepository: mockRepo);
+    mockAuthRepo = MockAuthRepository();
+    mockNotificationRepo = MockNotificationRepository();
+    middleware = LogoutMiddleware(
+      authRepository: mockAuthRepo,
+      notificationRepository: mockNotificationRepo,
+      reminderScheduler: const NoopReminderScheduler(),
+    );
   });
 
   final params = const LogoutParams();
 
   group('LogoutMiddleware', () {
     test('returns UserProfile on success', () async {
-      when(() => mockRepo.logout())
+      when(() => mockAuthRepo.getCurrentUser()).thenAnswer(
+        (_) async => Right(
+          const UserProfile(id: 'user1', email: 'test@test.com', nombre: 'Test'),
+        ),
+      );
+      when(() => mockNotificationRepo.removeAllFcmTokensForUser(any()))
+          .thenAnswer((_) async => const Right(Success()));
+      when(() => mockAuthRepo.logout())
           .thenAnswer((_) async => Right(const UserProfile(id: '', email: '', nombre: '')));
 
       final result = await middleware.execute(params);
@@ -29,7 +45,14 @@ void main() {
     });
 
     test('returns LogoutFailure on error', () async {
-      when(() => mockRepo.logout())
+      when(() => mockAuthRepo.getCurrentUser()).thenAnswer(
+        (_) async => Right(
+          const UserProfile(id: 'user1', email: 'test@test.com', nombre: 'Test'),
+        ),
+      );
+      when(() => mockNotificationRepo.removeAllFcmTokensForUser(any()))
+          .thenAnswer((_) async => const Right(Success()));
+      when(() => mockAuthRepo.logout())
           .thenAnswer((_) async => Left(const LogoutFailure()));
 
       final result = await middleware.execute(params);

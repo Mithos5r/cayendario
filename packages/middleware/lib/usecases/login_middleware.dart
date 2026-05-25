@@ -3,7 +3,7 @@ import 'package:data/data.dart';
 import 'package:domain/domain.dart';
 import 'package:injectable/injectable.dart';
 
-@LazySingleton()
+@LazySingleton(as: LoginUseCase)
 class LoginMiddleware extends LoginUseCase {
   LoginMiddleware({required this.authRepository});
 

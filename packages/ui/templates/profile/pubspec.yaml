@@ -21,6 +21,8 @@ dependencies:
     path: ../../../domain
   middleware:
     path: ../../../middleware
+  login:
+    path: ../login
 
 dev_dependencies:
   flutter_test:

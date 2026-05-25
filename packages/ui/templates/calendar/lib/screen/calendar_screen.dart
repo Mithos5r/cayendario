@@ -40,15 +40,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         [];
 
     return Scaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildMonthNavigator(theme, colors),
-          const SizedBox(height: 8),
-          _buildCalendarGrid(theme, colors, eventsAsync),
-          const SizedBox(height: 24),
-          _buildSelectedDayEvents(theme, colors, selectedEvents),
-        ],
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _buildMonthNavigator(theme, colors),
+            const SizedBox(height: 8),
+            _buildCalendarGrid(theme, colors, eventsAsync),
+            const SizedBox(height: 24),
+            _buildSelectedDayEvents(theme, colors, selectedEvents),
+          ],
+        ),
       ),
     );
   }
@@ -237,7 +239,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           '${event.hora!.hour.toString().padLeft(2, '0')}:${event.hora!.minute.toString().padLeft(2, '0')}')
                       : null,
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.go('/event/${event.id}'),
+                  onTap: () => context.push('/event/${event.id}'),
                 ),
               )),
       ],

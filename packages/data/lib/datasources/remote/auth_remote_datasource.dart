@@ -8,14 +8,8 @@ import '../../models/user_model.dart';
 
 @LazySingleton()
 class AuthRemoteDataSource {
-  AuthRemoteDataSource({
-    FirebaseAuth? firebaseAuth,
-    GoogleSignIn? googleSignIn,
-  })  : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance,
-        _googleSignIn = googleSignIn ?? GoogleSignIn();
-
-  final FirebaseAuth _firebaseAuth;
-  final GoogleSignIn _googleSignIn;
+  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
+  final GoogleSignIn _googleSignIn = GoogleSignIn();
 
   Future<UserModel> signInWithEmail(String email, String password) async {
     final result = await _firebaseAuth.signInWithEmailAndPassword(

@@ -2,8 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
-import 'package:go_router/go_router.dart';
-import 'package:middleware/middleware.dart';
+import 'package:login/login.dart';
 
 import '../providers/profile_provider.dart';
 
@@ -17,7 +16,8 @@ class ProfileScreen extends ConsumerWidget {
     final userAsync = ref.watch(currentUserProvider);
 
     return Scaffold(
-      body: userAsync.when(
+      body: SafeArea(
+        child: userAsync.when(
         data: (user) {
           final initial =
               user?.nombre.isNotEmpty == true ? user!.nombre[0].toUpperCase() : '?';
@@ -142,6 +142,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -185,7 +186,7 @@ class ProfileScreen extends ConsumerWidget {
             onPressed: () async {
               final nombre = nameController.text.trim();
               if (nombre.isEmpty) return;
-              final useCase = GetIt.instance<UpdateProfileMiddleware>();
+              final useCase = GetIt.instance<UpdateProfileUseCase>();
               await useCase.execute(UpdateProfileParams(nombre: nombre));
               if (dialogContext.mounted) {
                 Navigator.of(dialogContext).pop();
@@ -251,10 +252,10 @@ class ProfileScreen extends ConsumerWidget {
           ),
           FilledButton(
             onPressed: () async {
-              final useCase = GetIt.instance<LogoutMiddleware>();
-              await useCase.execute(const LogoutParams());
               if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-              if (context.mounted) context.go('/login');
+              if (context.mounted) {
+                await ref.read(authNotifierProvider.notifier).logout();
+              }
             },
             child: const Text('Cerrar sesión'),
           ),

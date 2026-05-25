@@ -5,10 +5,7 @@ import '../../models/group_model.dart';
 
 @LazySingleton()
 class GroupRemoteDataSource {
-  GroupRemoteDataSource({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
-
-  final FirebaseFirestore _firestore;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _groups =>
       _firestore.collection('groups');

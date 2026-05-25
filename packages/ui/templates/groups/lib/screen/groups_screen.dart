@@ -2,7 +2,6 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:middleware/middleware.dart';
 
 import '../providers/groups_provider.dart';
 
@@ -16,7 +15,8 @@ class GroupsScreen extends ConsumerWidget {
     final groupsAsync = ref.watch(myGroupsProvider);
 
     return Scaffold(
-      body: groupsAsync.when(
+      body: SafeArea(
+        child: groupsAsync.when(
         data: (groupList) {
           if (groupList.groups.isEmpty) {
             return Center(
@@ -60,7 +60,7 @@ class GroupsScreen extends ConsumerWidget {
                     : colors.secondaryContainer;
                 return Card(
                   child: InkWell(
-                    onTap: () => context.go('/group/${group.id}'),
+                    onTap: () => context.push('/group/${group.id}'),
                     borderRadius: BorderRadius.circular(16),
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -115,8 +115,11 @@ class GroupsScreen extends ConsumerWidget {
               style: TextStyle(color: colors.error)),
         ),
       ),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showCreateGroupDialog(context, ref),
+        tooltip: 'Crear grupo',
+        heroTag: 'groups_fab',
         child: const Icon(Icons.add),
       ),
     );
@@ -165,7 +168,7 @@ class GroupsScreen extends ConsumerWidget {
           FilledButton(
             onPressed: () async {
               if (nameController.text.trim().isEmpty) return;
-              final useCase = getIt<CreateGroupMiddleware>();
+              final useCase = getIt<CreateGroupUseCase>();
               final result = await useCase.execute(
                 CreateGroupParams(
                   nombre: nameController.text.trim(),

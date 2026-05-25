@@ -7,7 +7,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
-import 'package:middleware/middleware.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -44,10 +43,7 @@ class NotificationService {
       requestSoundPermission: true,
     );
     await _localNotifications.initialize(
-      InitializationSettings(
-        android: androidSettings,
-        iOS: iosSettings,
-      ),
+      InitializationSettings(android: androidSettings, iOS: iosSettings),
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
 
@@ -55,11 +51,7 @@ class NotificationService {
 
     final messaging = FirebaseMessaging.instance;
 
-    await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    await messaging.requestPermission(alert: true, badge: true, sound: true);
 
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       await messaging.getAPNSToken();
@@ -90,7 +82,8 @@ class NotificationService {
 
     final androidPlugin = _localNotifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     await androidPlugin?.createNotificationChannel(
       AndroidNotificationChannel(
@@ -125,19 +118,16 @@ class NotificationService {
       final getIt = GetIt.instance;
       final authRepo = getIt<AuthRepository>();
       final result = await authRepo.getCurrentUser();
-      result.fold(
-        (_) {},
-        (user) async {
-          final saveToken = getIt<SaveFcmTokenMiddleware>();
-          await saveToken.execute(
-            SaveFcmTokenParams(
-              userId: user.id,
-              token: token,
-              platform: Platform.isAndroid ? 'android' : 'ios',
-            ),
-          );
-        },
-      );
+      result.fold((_) {}, (user) async {
+        final saveToken = getIt<SaveFcmTokenUseCase>();
+        await saveToken.execute(
+          SaveFcmTokenParams(
+            userId: user.id,
+            token: token,
+            platform: Platform.isAndroid ? 'android' : 'ios',
+          ),
+        );
+      });
     } catch (_) {}
   }
 

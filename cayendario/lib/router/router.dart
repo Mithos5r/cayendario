@@ -10,11 +10,11 @@ import 'package:profile/profile.dart';
 import 'shell.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authNotifierProvider);
-
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/dashboard',
     redirect: (context, state) {
+      final authState = ref.read(authNotifierProvider);
+      if (authState.status == AuthStatus.initial) return null;
       final isLoggedIn = authState.status == AuthStatus.authenticated;
       final isAuthRoute = switch (state.matchedLocation) {
         '/login' || '/create-account' || '/forgot-password' => true,
@@ -94,4 +94,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  ref.listen(authNotifierProvider, (prev, next) {
+    if (prev?.status != next.status) router.refresh();
+  });
+
+  return router;
 });

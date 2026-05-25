@@ -5,10 +5,7 @@ import '../../models/fcm_token_model.dart';
 
 @LazySingleton()
 class NotificationRemoteDataSource {
-  NotificationRemoteDataSource({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
-
-  final FirebaseFirestore _firestore;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _tokens =>
       _firestore.collection('fcm_tokens');
@@ -59,5 +56,16 @@ class NotificationRemoteDataSource {
     return snapshot.docs
         .map((doc) => FcmTokenModel.fromMap(doc.data(), doc.id))
         .toList();
+  }
+
+  Future<void> removeAllFcmTokensForUser(String userId) async {
+    final snapshot = await _tokens
+        .where('userId', isEqualTo: userId)
+        .get();
+    final batch = _firestore.batch();
+    for (final doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
   }
 }

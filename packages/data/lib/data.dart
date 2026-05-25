@@ -4,7 +4,6 @@ export 'datasources/local/group_local_datasource.dart';
 export 'datasources/remote/auth_remote_datasource.dart';
 export 'datasources/remote/event_remote_datasource.dart';
 export 'datasources/remote/group_remote_datasource.dart';
-export 'init.dart';
 export 'models/event_model.dart';
 export 'models/group_model.dart';
 export 'models/user_model.dart';

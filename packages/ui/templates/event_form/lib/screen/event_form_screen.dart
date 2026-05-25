@@ -454,7 +454,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isReadOnly = true);
     if (widget.eventId == null) {
-      final useCase = getIt<CreateEventMiddleware>();
+      final useCase = getIt<CreateEventUseCase>();
       final result = await useCase.execute(
         CreateEventParams(
           nombre: _nombreController.text.trim(),
@@ -503,7 +503,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
         },
       );
     } else {
-      final useCase = getIt<UpdateEventMiddleware>();
+      final useCase = getIt<UpdateEventUseCase>();
       await useCase.execute(
         UpdateEventParams(
           event: Event(
@@ -548,17 +548,17 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       );
     }
     setState(() => _isReadOnly = false);
-    if (mounted) context.go('/');
+    if (mounted) context.go('/dashboard');
   }
 
   Future<void> _respondInvitation(bool accept) async {
-    final useCase = getIt<AcceptEventInvitationMiddleware>();
+    final useCase = getIt<AcceptEventInvitationUseCase>();
     await useCase.execute(
       AcceptEventInvitationParams(
         eventId: widget.eventId!,
         accept: accept,
       ),
     );
-    if (mounted) context.go('/');
+    if (mounted) context.go('/dashboard');
   }
 }

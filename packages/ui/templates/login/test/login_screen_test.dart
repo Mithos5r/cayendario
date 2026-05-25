@@ -5,6 +5,9 @@ import 'package:login/login.dart';
 
 Widget createTestWidget() {
   return ProviderScope(
+    overrides: [
+      authNotifierProvider.overrideWith((ref) => AuthNotifier()),
+    ],
     child: MaterialApp(
       home: LoginScreen(),
     ),
@@ -37,7 +40,7 @@ void main() {
       await tester.pumpWidget(createTestWidget());
 
       await tester.tap(find.text('O usa email y contraseña'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.byKey(const ValueKey('email_form')), findsOneWidget);
       expect(find.text('Iniciar sesión'), findsAtLeastNWidgets(1));
@@ -61,10 +64,10 @@ void main() {
       await tester.pumpWidget(createTestWidget());
 
       await tester.tap(find.text('O usa email y contraseña'));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       await tester.tap(find.widgetWithText(FilledButton, 'Iniciar sesión'));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       expect(find.text('Ingresa tu email'), findsOneWidget);
       expect(find.text('Ingresa tu contraseña'), findsOneWidget);
@@ -79,7 +82,7 @@ void main() {
       expect(find.byKey(const ValueKey('email_form')), findsOneWidget);
 
       await tester.tap(find.text('Volver'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.byKey(const ValueKey('welcome')), findsOneWidget);
     });

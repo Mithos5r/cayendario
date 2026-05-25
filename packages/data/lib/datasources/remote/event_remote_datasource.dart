@@ -5,10 +5,7 @@ import '../../models/event_model.dart';
 
 @LazySingleton()
 class EventRemoteDataSource {
-  EventRemoteDataSource({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
-
-  final FirebaseFirestore _firestore;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> get _events =>
       _firestore.collection('events');
