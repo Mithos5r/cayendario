@@ -14,15 +14,13 @@ class UpdateProfileMiddleware extends UpdateProfileUseCase {
     UpdateProfileParams params,
   ) async {
     try {
-      final user = await authRepository.getCurrentUser();
-      return user.fold(
-        (failure) => Left(
-          const UpdateProfileFailure(),
-        ),
-        (user) async {
-          final updated = user.copyWith(nombre: params.nombre, fotoUrl: params.fotoUrl);
-          return Right(updated);
-        },
+      final result = await authRepository.updateProfile(
+        nombre: params.nombre,
+        fotoUrl: params.fotoUrl,
+      );
+      return result.fold(
+        (failure) => Left(const UpdateProfileFailure()),
+        (user) => Right(user),
       );
     } catch (e) {
       return Left(const UpdateProfileFailure());

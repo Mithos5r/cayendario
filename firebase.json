@@ -1,0 +1,10 @@
+{
+  "firestore": {
+    "rules": "docs/firebase/firestore.rules",
+    "indexes": "docs/firebase/firestore.indexes.json"
+  },
+  "functions": {
+    "source": "cayendario/functions",
+    "runtime": "nodejs20"
+  }
+}

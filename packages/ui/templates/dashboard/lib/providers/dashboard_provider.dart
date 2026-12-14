@@ -21,3 +21,15 @@ final myGroupsProvider = FutureProvider<GroupList>((ref) async {
     (groups) => groups,
   );
 });
+
+final monthEventsProvider = FutureProvider<EventList>((ref) async {
+  final now = DateTime.now();
+  final useCase = getIt<GetCalendarEventsUseCase>();
+  final result = await useCase.execute(
+    GetCalendarEventsParams(year: now.year, month: now.month),
+  );
+  return result.fold(
+    (_) => const EventList([]),
+    (events) => events,
+  );
+});

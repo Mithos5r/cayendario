@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui_theme/ui_theme.dart';
 
 import '../providers/auth_provider.dart';
 import '../widgets/auth_text_field.dart';
@@ -84,7 +85,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                       height: 100,
                       decoration: BoxDecoration(
                         color: colors.primaryContainer,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: AppTheme.xl,
                       ),
                       child: Icon(
                         Icons.person_add_rounded,
@@ -192,12 +193,12 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
                             ? null
                             : _submitForm,
                         child: authState.isLoading
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: colors.onPrimary,
                                 ),
                               )
                             : const Text('Sign Up'),

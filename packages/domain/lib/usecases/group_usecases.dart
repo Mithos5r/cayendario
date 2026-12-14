@@ -29,6 +29,18 @@ final class InviteToGroupFailure extends GroupFailure {
   const InviteToGroupFailure() : super(message: 'Error al invitar');
 }
 
+final class JoinGroupWithCodeFailure extends GroupFailure {
+  const JoinGroupWithCodeFailure({super.message});
+}
+
+final class GroupCodeNotFoundFailure extends JoinGroupWithCodeFailure {
+  const GroupCodeNotFoundFailure() : super(message: 'Código de grupo inválido');
+}
+
+final class UpdateGroupFailure extends GroupFailure {
+  const UpdateGroupFailure() : super(message: 'Error al actualizar grupo');
+}
+
 final class LeaveGroupFailure extends GroupFailure {
   const LeaveGroupFailure() : super(message: 'Error al salir del grupo');
 }
@@ -36,11 +48,13 @@ final class LeaveGroupFailure extends GroupFailure {
 class CreateGroupParams extends Params {
   const CreateGroupParams({
     required this.nombre,
+    this.adminId = '',
     this.descripcion,
     this.color,
   });
 
   final String nombre;
+  final String adminId;
   final String? descripcion;
   final String? color;
 
@@ -48,7 +62,7 @@ class CreateGroupParams extends Params {
   bool get isValid => nombre.isNotEmpty;
 
   @override
-  List<Object?> get props => [nombre, descripcion, color];
+  List<Object?> get props => [nombre, adminId, descripcion, color];
 }
 
 class CreateGroupUseCase
@@ -121,14 +135,14 @@ class GetGroupUseCase
 class InviteToGroupParams extends Params {
   const InviteToGroupParams({
     required this.groupId,
-    required this.userEmail,
+    this.userEmail = '',
   });
 
   final String groupId;
   final String userEmail;
 
   @override
-  bool get isValid => groupId.isNotEmpty && userEmail.isNotEmpty;
+  bool get isValid => groupId.isNotEmpty;
 
   @override
   List<Object?> get props => [groupId, userEmail];
@@ -150,15 +164,19 @@ class InviteToGroupUseCase
 }
 
 class LeaveGroupParams extends Params {
-  const LeaveGroupParams({required this.groupId});
+  const LeaveGroupParams({
+    required this.groupId,
+    this.userId = '',
+  });
 
   final String groupId;
+  final String userId;
 
   @override
   bool get isValid => groupId.isNotEmpty;
 
   @override
-  List<Object?> get props => [groupId];
+  List<Object?> get props => [groupId, userId];
 }
 
 class LeaveGroupUseCase
@@ -170,6 +188,66 @@ class LeaveGroupUseCase
 
   @override
   Future<Either<LeaveGroupFailure, Group>> execute(LeaveGroupParams params) {
+    throw UnimplementedError();
+  }
+}
+
+class JoinGroupWithCodeParams extends Params {
+  const JoinGroupWithCodeParams({required this.codigoInvitacion});
+
+  final String codigoInvitacion;
+
+  @override
+  bool get isValid => codigoInvitacion.isNotEmpty;
+
+  @override
+  List<Object?> get props => [codigoInvitacion];
+}
+
+class JoinGroupWithCodeUseCase
+    extends UseCase<Group, JoinGroupWithCodeParams, JoinGroupWithCodeFailure> {
+  const JoinGroupWithCodeUseCase();
+
+  @override
+  JoinGroupWithCodeFailure onInvalidParams() => const GroupCodeNotFoundFailure();
+
+  @override
+  Future<Either<JoinGroupWithCodeFailure, Group>> execute(
+    JoinGroupWithCodeParams params,
+  ) {
+    throw UnimplementedError();
+  }
+}
+
+class UpdateGroupParams extends Params {
+  const UpdateGroupParams({
+    required this.groupId,
+    this.nombre,
+    this.descripcion,
+    this.color,
+  });
+
+  final String groupId;
+  final String? nombre;
+  final String? descripcion;
+  final String? color;
+
+  @override
+  bool get isValid => groupId.isNotEmpty;
+
+  @override
+  List<Object?> get props => [groupId, nombre, descripcion, color];
+}
+
+class UpdateGroupUseCase
+    extends UseCase<Group, UpdateGroupParams, UpdateGroupFailure> {
+  const UpdateGroupUseCase();
+
+  @override
+  UpdateGroupFailure onInvalidParams() => const UpdateGroupFailure();
+
+  @override
+  Future<Either<UpdateGroupFailure, Group>> execute(UpdateGroupParams params) {
     throw UnimplementedError();
   }
 }

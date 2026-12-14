@@ -21,6 +21,7 @@ dependencies:
     path: ../../../domain
   middleware:
     path: ../../../middleware
+  intl: ^0.20.0
 
 dev_dependencies:
   flutter_test:

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui_theme/ui_theme.dart';
 
 import '../providers/groups_provider.dart';
 
@@ -16,23 +17,31 @@ class GroupDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
-  final _inviteEmailController = TextEditingController();
-
-  @override
-  void dispose() {
-    _inviteEmailController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final groupAsync = ref.watch(groupDetailProvider(widget.groupId));
+    final currentUserAsync = ref.watch(currentUserProvider);
+    final currentUserId = currentUserAsync.asData?.value?.id;
 
     return Scaffold(
-      body: SafeArea(
-        child: groupAsync.when(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+        ),
+        actions: [
+          if (groupAsync.asData?.value != null &&
+              groupAsync.asData!.value!.adminId == currentUserId)
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () =>
+                  _showEditGroupDialog(context, groupAsync.asData!.value!),
+            ),
+        ],
+      ),
+      body: groupAsync.when(
         data: (group) {
           if (group == null) {
             return Center(
@@ -46,45 +55,33 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
 
           return ListView(
             children: [
-              Stack(
-                children: [
-                  Container(
-                    height: 200,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [groupColor, colors.surface],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                    child: Center(
-                      child: CircleAvatar(
-                        radius: 48,
-                        backgroundColor: colors.surface.withValues(alpha: 0.3),
-                        child: group.fotoUrl != null
-                            ? ClipOval(
-                                child: Image.network(group.fotoUrl!,
-                                    width: 96, height: 96, fit: BoxFit.cover),
-                              )
-                            : Text(
-                                group.nombre.isNotEmpty
-                                    ? group.nombre[0].toUpperCase()
-                                    : '?',
-                                style: theme.textTheme.headlineMedium
-                                    ?.copyWith(color: colors.onSurface),
-                              ),
-                      ),
-                    ),
+              Container(
+                height: 200,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [groupColor, colors.surface],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
-                  Positioned(
-                    top: 48,
-                    left: 8,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back),
-                      onPressed: () => context.pop(),
-                    ),
+                ),
+                child: Center(
+                  child: CircleAvatar(
+                    radius: 48,
+                    backgroundColor: colors.surface.withValues(alpha: 0.3),
+                    child: group.fotoUrl != null
+                        ? ClipOval(
+                            child: Image.network(group.fotoUrl!,
+                                width: 96, height: 96, fit: BoxFit.cover),
+                          )
+                        : Text(
+                            group.nombre.isNotEmpty
+                                ? group.nombre[0].toUpperCase()
+                                : '?',
+                            style: theme.textTheme.headlineMedium
+                                ?.copyWith(color: colors.onSurface),
+                          ),
                   ),
-                ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -106,7 +103,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: colors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppTheme.md,
                       ),
                       child: Row(
                         children: [
@@ -141,48 +138,13 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                         style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600)),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 16,
-                      runSpacing: 12,
-                      children: group.memberIds.map((memberId) {
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CircleAvatar(
-                              radius: 20,
-                              backgroundColor: colors.primaryContainer,
-                              child: Text(
-                                memberId.isNotEmpty
-                                    ? memberId[0].toUpperCase()
-                                    : '?',
-                                style: TextStyle(
-                                    color: colors.onPrimaryContainer),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            SizedBox(
-                              width: 50,
-                              child: Text(
-                                memberId.length > 6
-                                    ? '${memberId.substring(0, 6)}...'
-                                    : memberId,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                    color: colors.onSurfaceVariant),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        );
-                      }).toList(),
-                    ),
+                    _buildMembersSection(group.memberIds, theme, colors),
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.tonalIcon(
-                        onPressed: () => _showInviteBottomSheet(context),
-                        icon: const Icon(Icons.person_add),
+                        onPressed: () => _shareGroup(context, group),
+                        icon: const Icon(Icons.share_rounded),
                         label: const Text('Invitar miembros'),
                       ),
                     ),
@@ -212,62 +174,73 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
               style: TextStyle(color: colors.error)),
         ),
       ),
-      ),
     );
   }
 
-  void _showInviteBottomSheet(BuildContext context) {
-    _inviteEmailController.clear();
-    showModalBottomSheet(
+  void _shareGroup(BuildContext context, Group group) async {
+    final useCase = getIt<InviteToGroupUseCase>();
+    await useCase.execute(
+      InviteToGroupParams(groupId: group.id),
+    );
+  }
+
+  void _showEditGroupDialog(BuildContext context, Group group) {
+    final nameController = TextEditingController(text: group.nombre);
+    final descController = TextEditingController(text: group.descripcion ?? '');
+    showDialog(
       context: context,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
-          left: 16,
-          right: 16,
-          top: 16,
-        ),
-        child: Column(
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Editar grupo'),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Invitar por email',
-                style: Theme.of(sheetContext).textTheme.titleMedium),
-            const SizedBox(height: 16),
             TextField(
-              controller: _inviteEmailController,
-              decoration: const InputDecoration(
-                labelText: 'Email del usuario',
-                hintText: 'usuario@email.com',
-              ),
-              keyboardType: TextInputType.emailAddress,
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Nombre del grupo'),
+              textCapitalization: TextCapitalization.words,
             ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () async {
-                  final email = _inviteEmailController.text.trim();
-                  if (email.isEmpty) return;
-                  final useCase = getIt<InviteToGroupUseCase>();
-                  await useCase.execute(
-                    InviteToGroupParams(
-                      groupId: widget.groupId,
-                      userEmail: email,
-                    ),
-                  );
-                  if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+            const SizedBox(height: 12),
+            TextField(
+              controller: descController,
+              decoration:
+                  const InputDecoration(labelText: 'Descripción (opcional)'),
+              maxLines: 2,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              if (nameController.text.trim().isEmpty) return;
+              final useCase = getIt<UpdateGroupUseCase>();
+              final result = await useCase.execute(
+                UpdateGroupParams(
+                  groupId: group.id,
+                  nombre: nameController.text.trim(),
+                  descripcion: descController.text.trim().isEmpty
+                      ? null
+                      : descController.text.trim(),
+                ),
+              );
+              if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+              result.fold(
+                (failure) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Invitación enviada')),
+                      SnackBar(content: Text(failure.message ?? 'Error')),
                     );
                   }
                 },
-                child: const Text('Enviar invitación'),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
+                (_) => ref.refresh(groupDetailProvider(widget.groupId).future),
+              );
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
       ),
     );
   }
@@ -299,6 +272,54 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMembersSection(
+    List<String> memberIds,
+    ThemeData theme,
+    ColorScheme colors,
+  ) {
+    final membersAsync = ref.watch(groupMembersProvider(memberIds));
+    return membersAsync.when(
+      data: (membersMap) => Wrap(
+        spacing: 16,
+        runSpacing: 12,
+        children: memberIds.map((memberId) {
+          final user = membersMap[memberId];
+          final name = user?.nombre ?? user?.email ?? 'Usuario';
+          final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: colors.primaryContainer,
+                backgroundImage: user?.fotoUrl != null
+                    ? NetworkImage(user!.fotoUrl!)
+                    : null,
+                child: user?.fotoUrl != null
+                    ? null
+                    : Text(initial,
+                        style: TextStyle(color: colors.onPrimaryContainer)),
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: 60,
+                child: Text(
+                  name,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall,
+                ),
+              ),
+            ],
+          );
+        }).toList(),
+      ),
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (_, __) => const Text('Error al cargar miembros'),
     );
   }
 }

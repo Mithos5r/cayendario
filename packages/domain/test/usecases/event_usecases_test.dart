@@ -20,6 +20,14 @@ void main() {
         expect(params.isNotValid, true);
       });
 
+      test('creadorId defaults to empty', () {
+        final params = CreateEventParams(
+          nombre: 'Fiesta',
+          fecha: DateTime(2026, 6, 15),
+        );
+        expect(params.creadorId, '');
+      });
+
       test('default values', () {
         final params = CreateEventParams(
           nombre: 'Fiesta',
@@ -33,30 +41,42 @@ void main() {
     });
 
     group('GetUpcomingEventsParams', () {
-      test('always valid', () {
-        const params = GetUpcomingEventsParams();
+      test('isValid is always true', () {
+        final params = GetUpcomingEventsParams();
         expect(params.isValid, true);
       });
     });
 
     group('GetCalendarEventsParams', () {
       test('isValid with valid year and month', () {
-        final params = GetCalendarEventsParams(year: 2026, month: 6);
+        final params = GetCalendarEventsParams(
+          year: 2026,
+          month: 6,
+        );
         expect(params.isValid, true);
       });
 
       test('isNotValid when year < 2000', () {
-        final params = GetCalendarEventsParams(year: 1999, month: 6);
+        final params = GetCalendarEventsParams(
+          year: 1999,
+          month: 6,
+        );
         expect(params.isNotValid, true);
       });
 
       test('isNotValid when month < 1', () {
-        final params = GetCalendarEventsParams(year: 2026, month: 0);
+        final params = GetCalendarEventsParams(
+          year: 2026,
+          month: 0,
+        );
         expect(params.isNotValid, true);
       });
 
       test('isNotValid when month > 12', () {
-        final params = GetCalendarEventsParams(year: 2026, month: 13);
+        final params = GetCalendarEventsParams(
+          year: 2026,
+          month: 13,
+        );
         expect(params.isNotValid, true);
       });
     });
@@ -99,7 +119,10 @@ void main() {
 
     group('AcceptEventInvitationParams', () {
       test('isValid when eventId is not empty', () {
-        final params = AcceptEventInvitationParams(eventId: '1', accept: true);
+        final params = AcceptEventInvitationParams(
+          eventId: '1',
+          accept: true,
+        );
         expect(params.isValid, true);
       });
 
@@ -109,6 +132,14 @@ void main() {
           accept: false,
         );
         expect(params.isNotValid, true);
+      });
+
+      test('userId defaults to empty', () {
+        final params = AcceptEventInvitationParams(
+          eventId: '1',
+          accept: false,
+        );
+        expect(params.userId, '');
       });
     });
   });

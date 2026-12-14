@@ -68,6 +68,13 @@ class AuthRemoteDataSource {
     });
   }
 
+  Future<void> updateProfileInAuth(String nombre, String? fotoUrl) async {
+    final user = _firebaseAuth.currentUser;
+    if (user == null) return;
+    if (user.displayName != nombre) await user.updateDisplayName(nombre);
+    if (user.photoURL != fotoUrl) await user.updatePhotoURL(fotoUrl);
+  }
+
   UserModel _userToModel(User user) {
     return UserModel(
       id: user.uid,

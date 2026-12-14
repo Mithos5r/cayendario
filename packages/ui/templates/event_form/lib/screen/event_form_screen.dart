@@ -3,16 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:middleware/middleware.dart';
+import 'package:ui_theme/ui_theme.dart';
 
+import 'package:dashboard/dashboard.dart' hide getIt;
+import 'package:calendar/calendar.dart' hide getIt;
 import '../providers/event_form_provider.dart';
 
 class EventFormScreen extends ConsumerStatefulWidget {
-  const EventFormScreen({
-    super.key,
-    this.eventId,
-  });
+  const EventFormScreen({super.key, this.eventId, this.initialDate});
 
   final String? eventId;
+  final DateTime? initialDate;
 
   @override
   ConsumerState<EventFormScreen> createState() => _EventFormScreenState();
@@ -23,8 +24,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   final _nombreController = TextEditingController();
   final _descripcionController = TextEditingController();
   final _ubicacionController = TextEditingController();
-  final _invitedUsersController = TextEditingController();
-  final _invitedGroupsController = TextEditingController();
+
+  final Set<String> _selectedUserIds = {};
+  final Set<String> _selectedGroupIds = {};
+  // final Map<String, String> _userNames = {};
+  final Map<String, String> _groupNames = {};
 
   DateTime _fecha = DateTime.now();
   TimeOfDay? _hora;
@@ -32,9 +36,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   bool _showMasOpciones = false;
   bool _tieneFechaFin = false;
   DateTime? _fechaFin;
+  String _originalCreadorId = '';
   Color _selectedColor = Colors.transparent;
   int _notificarAntes = 0;
   bool _isReadOnly = false;
+  bool _isSaving = false;
 
   final List<int> _notifyOptions = [0, 15, 30, 60, 1440];
   final List<Color> _colorOptions = [
@@ -52,6 +58,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     super.initState();
     if (widget.eventId != null) {
       _loadEvent();
+    } else if (widget.initialDate != null) {
+      _fecha = widget.initialDate!;
     }
   }
 
@@ -70,11 +78,16 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
         _fechaFin = event.fechaFin;
         _tieneFechaFin = event.fechaFin != null;
         if (event.color != null) {
-          _selectedColor = Color(int.parse(event.color!, radix: 16));
+          try {
+            _selectedColor = Color(int.parse(event.color!, radix: 16));
+          } catch (_) {
+            _selectedColor = Colors.transparent;
+          }
         }
         _notificarAntes = event.notificarAntes;
-        _invitedUsersController.text = event.invitedUserIds.join(', ');
-        _invitedGroupsController.text = event.invitedGroupIds.join(', ');
+        _originalCreadorId = event.creadorId;
+        _selectedUserIds.addAll(event.invitedUserIds);
+        _selectedGroupIds.addAll(event.invitedGroupIds);
       });
     }
   }
@@ -84,8 +97,6 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     _nombreController.dispose();
     _descripcionController.dispose();
     _ubicacionController.dispose();
-    _invitedUsersController.dispose();
-    _invitedGroupsController.dispose();
     super.dispose();
   }
 
@@ -102,8 +113,9 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
         actions: [
           if (_isEditing && !_isReadOnly)
             TextButton(
-              onPressed: _saveEvent,
-              child: const Text('Guardar'),
+              onPressed: _confirmDelete,
+              child: Text('Borrar',
+                  style: TextStyle(color: colors.error)),
             ),
         ],
       ),
@@ -119,8 +131,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                 controller: _nombreController,
                 readOnly: _isReadOnly,
                 decoration: const InputDecoration(hintText: 'Ej: Cumpleaños'),
-                validator: (v) =>
-                    (v == null || v.isEmpty) ? 'Requerido' : null,
+                validator: (v) => (v == null || v.isEmpty) ? 'Requerido' : null,
               ),
             ),
             const SizedBox(height: 16),
@@ -133,9 +144,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                   decoration: const InputDecoration(
                     suffixIcon: Icon(Icons.calendar_today),
                   ),
-                  child: Text(
-                    '${_fecha.day}/${_fecha.month}/${_fecha.year}',
-                  ),
+                  child: Text('${_fecha.day}/${_fecha.month}/${_fecha.year}'),
                 ),
               ),
             ),
@@ -153,11 +162,13 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                         decoration: const InputDecoration(
                           suffixIcon: Icon(Icons.access_time),
                         ),
-                        child: Text(_todoElDia
-                            ? 'Todo el día'
-                            : _hora != null
-                                ? '${_hora!.hour.toString().padLeft(2, '0')}:${_hora!.minute.toString().padLeft(2, '0')}'
-                                : 'Seleccionar'),
+                        child: Text(
+                          _todoElDia
+                              ? 'Todo el día'
+                              : _hora != null
+                              ? '${_hora!.hour.toString().padLeft(2, '0')}:${_hora!.minute.toString().padLeft(2, '0')}'
+                              : 'Seleccionar',
+                        ),
                       ),
                     ),
                   ),
@@ -172,9 +183,9 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                       onChanged: _isReadOnly
                           ? null
                           : (v) => setState(() {
-                                _todoElDia = v;
-                                if (v) _hora = null;
-                              }),
+                              _todoElDia = v;
+                              if (v) _hora = null;
+                            }),
                     ),
                   ],
                 ),
@@ -182,38 +193,24 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             ),
             const SizedBox(height: 16),
             _buildField(
-              label: 'Invitar personas',
-              child: TextFormField(
-                controller: _invitedUsersController,
-                readOnly: _isReadOnly,
-                decoration: const InputDecoration(
-                  hintText: 'user1@email.com, user2@email.com',
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            _buildField(
               label: 'Invitar grupos',
-              child: TextFormField(
-                controller: _invitedGroupsController,
-                readOnly: _isReadOnly,
-                decoration: const InputDecoration(
-                  hintText: 'ID de grupos separados por coma',
-                ),
+              child: _buildUserGroupSelector(
+                hint: 'Seleccionar grupos...',
+                selectedIds: _selectedGroupIds,
+                names: _groupNames,
+                onTap: () => _showGroupPicker(context),
+                onDeleted: (id) => setState(() => _selectedGroupIds.remove(id)),
               ),
             ),
             const SizedBox(height: 8),
             InkWell(
-              onTap: () =>
-                  setState(() => _showMasOpciones = !_showMasOpciones),
+              onTap: () => setState(() => _showMasOpciones = !_showMasOpciones),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
                     Icon(
-                      _showMasOpciones
-                          ? Icons.expand_less
-                          : Icons.expand_more,
+                      _showMasOpciones ? Icons.expand_less : Icons.expand_more,
                       color: colors.primary,
                     ),
                     const SizedBox(width: 8),
@@ -255,9 +252,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                           decoration: const InputDecoration(
                             suffixIcon: Icon(Icons.calendar_today),
                           ),
-                          child: Text(_fechaFin != null
-                              ? '${_fechaFin!.day}/${_fechaFin!.month}/${_fechaFin!.year}'
-                              : 'Seleccionar'),
+                          child: Text(
+                            _fechaFin != null
+                                ? '${_fechaFin!.day}/${_fechaFin!.month}/${_fechaFin!.year}'
+                                : 'Seleccionar',
+                          ),
                         ),
                       ),
                     ),
@@ -272,9 +271,9 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                         onChanged: _isReadOnly
                             ? null
                             : (v) => setState(() {
-                                  _tieneFechaFin = v;
-                                  if (!v) _fechaFin = null;
-                                }),
+                                _tieneFechaFin = v;
+                                if (!v) _fechaFin = null;
+                              }),
                       ),
                     ],
                   ),
@@ -298,7 +297,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                 child: Wrap(
                   spacing: 8,
                   children: _colorOptions.map((c) {
-                    final isSelected = _selectedColor == c;
+                    final isSelected = _selectedColor.toARGB32() == c.toARGB32();
                     if (c == Colors.transparent) {
                       return GestureDetector(
                         onTap: _isReadOnly
@@ -314,8 +313,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                                 ? Border.all(color: colors.primary, width: 3)
                                 : null,
                           ),
-                          child: Icon(Icons.close,
-                              size: 16, color: colors.onSurfaceVariant),
+                          child: Icon(
+                            Icons.close,
+                            size: 16,
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       );
                     }
@@ -346,17 +348,19 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                   decoration: const InputDecoration(),
                   items: _notifyOptions.map((minutes) {
                     String label;
-                    if (minutes == 0) label = 'Sin notificación';
-                    else if (minutes == 1440) label = '1 día antes';
-                    else label = '$minutes min antes';
-                    return DropdownMenuItem(
-                      value: minutes,
-                      child: Text(label),
-                    );
+                    if (minutes == 0)
+                      label = 'Sin notificación';
+                    else if (minutes == 1440)
+                      label = '1 día antes';
+                    else
+                      label = '$minutes min antes';
+                    return DropdownMenuItem(value: minutes, child: Text(label));
                   }).toList(),
-                  onChanged: _isReadOnly ? null : (v) {
-                    if (v != null) setState(() => _notificarAntes = v);
-                  },
+                  onChanged: _isReadOnly
+                      ? null
+                      : (v) {
+                          if (v != null) setState(() => _notificarAntes = v);
+                        },
                 ),
               ),
             ],
@@ -370,7 +374,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
                 ),
               ),
             ],
-            if (widget.eventId != null && _isReadOnly) ...[
+            if (widget.eventId != null && _isReadOnly && !_isSaving) ...[
               const SizedBox(height: 24),
               Row(
                 children: [
@@ -407,13 +411,17 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       children: [
         Row(
           children: [
-            Text(label,
-                style: Theme.of(context)
-                    .textTheme
-                    .labelLarge
-                    ?.copyWith(fontWeight: FontWeight.w500)),
+            Text(
+              label,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
+            ),
             if (required)
-              Text(' *', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              Text(
+                ' *',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
           ],
         ),
         const SizedBox(height: 6),
@@ -426,7 +434,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _fecha,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
     );
     if (picked != null) setState(() => _fecha = picked);
@@ -452,7 +460,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
 
   Future<void> _saveEvent() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _isReadOnly = true);
+    setState(() => _isSaving = true);
     if (widget.eventId == null) {
       final useCase = getIt<CreateEventUseCase>();
       final result = await useCase.execute(
@@ -462,8 +470,11 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
           hora: _todoElDia
               ? null
               : DateTime(
-                  _fecha.year, _fecha.month, _fecha.day,
-                  _hora?.hour ?? 12, _hora?.minute ?? 0,
+                  _fecha.year,
+                  _fecha.month,
+                  _fecha.day,
+                  _hora?.hour ?? 12,
+                  _hora?.minute ?? 0,
                 ),
           descripcion: _descripcionController.text.trim().isEmpty
               ? null
@@ -477,34 +488,39 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
           fechaFin: _tieneFechaFin ? _fechaFin : null,
           todoElDia: _todoElDia,
           notificarAntes: _notificarAntes,
-          invitedUserIds: _invitedUsersController.text.isNotEmpty
-              ? _invitedUsersController.text
-                  .split(',')
-                  .map((e) => e.trim())
-                  .where((e) => e.isNotEmpty)
-                  .toList()
-              : [],
-          invitedGroupIds: _invitedGroupsController.text.isNotEmpty
-              ? _invitedGroupsController.text
-                  .split(',')
-                  .map((e) => e.trim())
-                  .where((e) => e.isNotEmpty)
-                  .toList()
-              : [],
+          invitedUserIds: _selectedUserIds.toList(),
+          invitedGroupIds: _selectedGroupIds.toList(),
         ),
       );
+      bool created = false;
       result.fold(
-        (_) {},
+        (failure) {
+          String message = 'Error al crear evento';
+          if (failure is PastEventTimeFailure) {
+            message = 'No puedes crear un evento a una hora que ya pasó';
+          }
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(message)),
+            );
+          }
+        },
         (event) async {
+          created = true;
           try {
             final scheduler = getIt<ReminderScheduler>();
             await scheduler.scheduleForEvent(event);
           } catch (_) {}
+          ref.invalidate(upcomingEventsProvider);
+          ref.invalidate(monthEventsProvider);
+          ref.invalidate(calendarEventsProvider);
         },
       );
+      setState(() => _isSaving = false);
+      if (created && mounted) context.go('/dashboard');
     } else {
       final useCase = getIt<UpdateEventUseCase>();
-      await useCase.execute(
+      final updateResult = await useCase.execute(
         UpdateEventParams(
           event: Event(
             id: widget.eventId!,
@@ -513,10 +529,13 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             hora: _todoElDia
                 ? null
                 : DateTime(
-                    _fecha.year, _fecha.month, _fecha.day,
-                    _hora?.hour ?? 12, _hora?.minute ?? 0,
+                    _fecha.year,
+                    _fecha.month,
+                    _fecha.day,
+                    _hora?.hour ?? 12,
+                    _hora?.minute ?? 0,
                   ),
-            creadorId: '',
+            creadorId: _originalCreadorId,
             descripcion: _descripcionController.text.trim().isEmpty
                 ? null
                 : _descripcionController.text.trim(),
@@ -529,36 +548,326 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             fechaFin: _tieneFechaFin ? _fechaFin : null,
             todoElDia: _todoElDia,
             notificarAntes: _notificarAntes,
-            invitedUserIds: _invitedUsersController.text.isNotEmpty
-                ? _invitedUsersController.text
-                    .split(',')
-                    .map((e) => e.trim())
-                    .where((e) => e.isNotEmpty)
-                    .toList()
-                : [],
-            invitedGroupIds: _invitedGroupsController.text.isNotEmpty
-                ? _invitedGroupsController.text
-                    .split(',')
-                    .map((e) => e.trim())
-                    .where((e) => e.isNotEmpty)
-                    .toList()
-                : [],
+            invitedUserIds: _selectedUserIds.toList(),
+            invitedGroupIds: _selectedGroupIds.toList(),
           ),
         ),
       );
+      bool updated = false;
+      updateResult.fold(
+        (failure) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Error al guardar cambios')),
+            );
+          }
+        },
+        (_) {
+          updated = true;
+          ref.invalidate(upcomingEventsProvider);
+          ref.invalidate(monthEventsProvider);
+          ref.invalidate(calendarEventsProvider);
+        },
+      );
+      setState(() => _isSaving = false);
+      if (updated && mounted) context.go('/dashboard');
     }
-    setState(() => _isReadOnly = false);
-    if (mounted) context.go('/dashboard');
+  }
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Borrar evento'),
+        content:
+            const Text('¿Estás seguro de que quieres borrar este evento?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text('Borrar',
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final useCase = getIt<DeleteEventUseCase>();
+    final result = await useCase.execute(
+      DeleteEventParams(eventId: widget.eventId!),
+    );
+    result.fold(
+      (failure) {
+        String message = 'Error al borrar evento';
+        if (failure is EventNotOwnedFailure) {
+          message = 'No puedes borrar un evento que no te pertenece';
+        }
+        debugPrint('DeleteEventFailure type: ${failure.runtimeType}');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(message)),
+          );
+        }
+      },
+      (_) {
+        ref.invalidate(upcomingEventsProvider);
+        ref.invalidate(monthEventsProvider);
+        ref.invalidate(calendarEventsProvider);
+        if (mounted) context.go('/dashboard');
+      },
+    );
   }
 
   Future<void> _respondInvitation(bool accept) async {
     final useCase = getIt<AcceptEventInvitationUseCase>();
     await useCase.execute(
-      AcceptEventInvitationParams(
-        eventId: widget.eventId!,
-        accept: accept,
+      AcceptEventInvitationParams(eventId: widget.eventId!, accept: accept),
+    );
+    ref.invalidate(upcomingEventsProvider);
+    ref.invalidate(monthEventsProvider);
+    ref.invalidate(calendarEventsProvider);
+    if (mounted) context.go('/dashboard');
+  }
+
+  Widget _buildUserGroupSelector({
+    required String hint,
+    required Set<String> selectedIds,
+    required Map<String, String> names,
+    required VoidCallback onTap,
+    required void Function(String) onDeleted,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: _isReadOnly ? null : onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border.all(color: colors.outline),
+          borderRadius: AppTheme.xsm,
+        ),
+        child: selectedIds.isEmpty
+            ? Text(hint, style: TextStyle(color: colors.onSurfaceVariant))
+            : Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: selectedIds.map((id) {
+                  final label = names[id] ?? id;
+                  return Chip(
+                    label: Text(label, style: const TextStyle(fontSize: 13)),
+                    deleteIcon: const Icon(Icons.close, size: 16),
+                    onDeleted: _isReadOnly ? null : () => onDeleted(id),
+                  );
+                }).toList(),
+              ),
       ),
     );
-    if (mounted) context.go('/dashboard');
+  }
+
+  // void _showUserPicker(BuildContext context) {
+  //   final searchController = TextEditingController();
+  //   showModalBottomSheet(
+  //     context: context,
+  //     isScrollControlled: true,
+  //     builder: (sheetContext) => StatefulBuilder(
+  //       builder: (ctx, setSheetState) => Padding(
+  //         padding: EdgeInsets.only(
+  //           bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+  //           left: 16,
+  //           right: 16,
+  //           top: 16,
+  //         ),
+  //         child: Column(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: [
+  //             Text('Invitar personas',
+  //                 style: Theme.of(sheetContext).textTheme.titleMedium),
+  //             const SizedBox(height: 8),
+  //             TextField(
+  //               controller: searchController,
+  //               decoration: const InputDecoration(
+  //                 hintText: 'Buscar por nombre...',
+  //                 prefixIcon: Icon(Icons.search),
+  //               ),
+  //               onChanged: (_) => setSheetState(() {}),
+  //             ),
+  //             const SizedBox(height: 8),
+  //             SizedBox(
+  //               height: 300,
+  //               child: Consumer(builder: (context, ref, _) {
+  //                 final query = searchController.text.trim();
+  //                 if (query.length < 2) {
+  //                   return Center(
+  //                     child: Text(
+  //                       'Escribe al menos 2 caracteres',
+  //                       style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+  //                     ),
+  //                   );
+  //                 }
+  //                 final usersAsync = ref.watch(searchUsersProvider(query));
+  //                 return usersAsync.when(
+  //                   data: (users) {
+  //                     if (users.isEmpty) {
+  //                       return Center(
+  //                         child: Text(
+  //                           'Sin resultados',
+  //                           style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+  //                         ),
+  //                       );
+  //                     }
+  //                     return ListView.builder(
+  //                       itemCount: users.length,
+  //                       itemBuilder: (_, i) {
+  //                         final user = users[i];
+  //                         final isSelected = _selectedUserIds.contains(user.id);
+  //                         return CheckboxListTile(
+  //                           secondary: CircleAvatar(
+  //                             radius: 16,
+  //                             backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+  //                             backgroundImage: user.fotoUrl != null
+  //                                 ? NetworkImage(user.fotoUrl!)
+  //                                 : null,
+  //                             child: user.fotoUrl != null
+  //                                 ? null
+  //                                 : Text(user.nombre.isNotEmpty
+  //                                     ? user.nombre[0].toUpperCase()
+  //                                     : '?'),
+  //                           ),
+  //                           title: Text(user.nombre),
+  //                           subtitle: Text(user.email),
+  //                           value: isSelected,
+  //                           onChanged: (selected) {
+  //                             setState(() {
+  //                               if (selected == true) {
+  //                                 _selectedUserIds.add(user.id);
+  //                                 _userNames[user.id] = user.nombre;
+  //                               } else {
+  //                                 _selectedUserIds.remove(user.id);
+  //                               }
+  //                             });
+  //                             setSheetState(() {});
+  //                           },
+  //                         );
+  //                       },
+  //                     );
+  //                   },
+  //                   loading: () => const Center(child: CircularProgressIndicator()),
+  //                   error: (_, __) => const Center(child: Text('Error al cargar usuarios')),
+  //                 );
+  //               }),
+  //             ),
+  //             const Divider(),
+  //             Text('${_selectedUserIds.length} seleccionados'),
+  //             const SizedBox(height: 8),
+  //             SizedBox(
+  //               width: double.infinity,
+  //               child: FilledButton(
+  //                 onPressed: () => Navigator.of(sheetContext).pop(),
+  //                 child: const Text('Listo'),
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
+  void _showGroupPicker(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final groupsAsync = ref.watch(myGroupsForEventProvider);
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Invitar grupos',
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 300,
+                  child: groupsAsync.when(
+                    data: (groups) {
+                      if (groups.groups.isEmpty) {
+                        return Center(
+                          child: Text(
+                            'No tienes grupos',
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        );
+                      }
+                      return ListView.builder(
+                        itemCount: groups.groups.length,
+                        itemBuilder: (_, i) {
+                          final group = groups.groups[i];
+                          final isSelected = _selectedGroupIds.contains(
+                            group.id,
+                          );
+                          return CheckboxListTile(
+                            secondary: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primaryContainer,
+                              child: Text(
+                                group.nombre.isNotEmpty
+                                    ? group.nombre[0].toUpperCase()
+                                    : '?',
+                              ),
+                            ),
+                            title: Text(group.nombre),
+                            subtitle: Text(
+                              '${group.memberIds.length} miembros',
+                            ),
+                            value: isSelected,
+                            onChanged: (selected) {
+                              setState(() {
+                                if (selected == true) {
+                                  _selectedGroupIds.add(group.id);
+                                  _groupNames[group.id] = group.nombre;
+                                } else {
+                                  _selectedGroupIds.remove(group.id);
+                                }
+                              });
+                              setSheetState(() {});
+                            },
+                          );
+                        },
+                      );
+                    },
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (_, __) =>
+                        const Center(child: Text('Error al cargar grupos')),
+                  ),
+                ),
+                const Divider(),
+                Text('${_selectedGroupIds.length} seleccionados'),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(),
+                    child: const Text('Listo'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 }

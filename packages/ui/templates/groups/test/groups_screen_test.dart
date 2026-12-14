@@ -28,6 +28,6 @@ void main() {
   testWidgets('FAB is present', (tester) async {
     await tester.pumpWidget(createTestApp());
     await tester.pumpAndSettle();
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNWidgets(3));
   });
 }

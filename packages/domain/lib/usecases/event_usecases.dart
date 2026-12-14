@@ -17,12 +17,20 @@ final class InvalidEventDataFailure extends CreateEventFailure {
   const InvalidEventDataFailure() : super(message: 'Datos del evento inválidos');
 }
 
+final class PastEventTimeFailure extends CreateEventFailure {
+  const PastEventTimeFailure();
+}
+
 final class UpdateEventFailure extends EventFailure {
   const UpdateEventFailure() : super(message: 'Error al actualizar evento');
 }
 
 final class DeleteEventFailure extends EventFailure {
   const DeleteEventFailure() : super(message: 'Error al eliminar evento');
+}
+
+final class EventNotOwnedFailure extends DeleteEventFailure {
+  const EventNotOwnedFailure();
 }
 
 final class EventNotFoundFailure extends EventFailure {
@@ -33,6 +41,7 @@ class CreateEventParams extends Params {
   const CreateEventParams({
     required this.nombre,
     required this.fecha,
+    this.creadorId = '',
     this.descripcion,
     this.hora,
     this.ubicacion,
@@ -55,6 +64,7 @@ class CreateEventParams extends Params {
   final int notificarAntes;
   final List<String> invitedUserIds;
   final List<String> invitedGroupIds;
+  final String creadorId;
 
   @override
   bool get isValid => nombre.isNotEmpty;
@@ -72,6 +82,7 @@ class CreateEventParams extends Params {
     notificarAntes,
     invitedUserIds,
     invitedGroupIds,
+    creadorId,
   ];
 }
 
@@ -211,17 +222,19 @@ class DeleteEventUseCase
 class AcceptEventInvitationParams extends Params {
   const AcceptEventInvitationParams({
     required this.eventId,
+    this.userId = '',
     required this.accept,
   });
 
   final String eventId;
+  final String userId;
   final bool accept;
 
   @override
   bool get isValid => eventId.isNotEmpty;
 
   @override
-  List<Object?> get props => [eventId, accept];
+  List<Object?> get props => [eventId, userId, accept];
 }
 
 final class AcceptEventInvitationFailure extends EventFailure {
@@ -240,6 +253,37 @@ class AcceptEventInvitationUseCase extends UseCase<
   @override
   Future<Either<AcceptEventInvitationFailure, Event>> execute(
     AcceptEventInvitationParams params,
+  ) {
+    throw UnimplementedError();
+  }
+}
+
+class GetEventByIdParams extends Params {
+  const GetEventByIdParams({required this.eventId});
+
+  final String eventId;
+
+  @override
+  bool get isValid => eventId.isNotEmpty;
+
+  @override
+  List<Object?> get props => [eventId];
+}
+
+final class GetEventByIdFailure extends EventFailure {
+  const GetEventByIdFailure() : super(message: 'Error al obtener evento');
+}
+
+class GetEventByIdUseCase
+    extends UseCase<Event, GetEventByIdParams, GetEventByIdFailure> {
+  const GetEventByIdUseCase();
+
+  @override
+  GetEventByIdFailure onInvalidParams() => const GetEventByIdFailure();
+
+  @override
+  Future<Either<GetEventByIdFailure, Event>> execute(
+    GetEventByIdParams params,
   ) {
     throw UnimplementedError();
   }

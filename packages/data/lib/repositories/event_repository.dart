@@ -27,7 +27,7 @@ class EventRepository {
         descripcion: params.descripcion,
         fecha: params.fecha,
         hora: params.hora,
-        creadorId: '',
+        creadorId: params.creadorId,
         invitedUserIds: params.invitedUserIds,
         invitedGroupIds: params.invitedGroupIds,
         ubicacion: params.ubicacion,
@@ -44,9 +44,9 @@ class EventRepository {
   }
 
   Future<Either<GetUpcomingEventsFailure, EventList>>
-      getUpcomingEvents() async {
+      getUpcomingEvents(String userId) async {
     try {
-      final events = await remoteDataSource.getEventsForUser('');
+      final events = await remoteDataSource.getUpcomingEvents(userId);
       return Right(EventList(events.map((e) => e.toEntity()).toList()));
     } catch (e) {
       return Left(const GetUpcomingEventsFailure());
@@ -54,11 +54,12 @@ class EventRepository {
   }
 
   Future<Either<GetCalendarEventsFailure, EventList>> getCalendarEvents(
+    String userId,
     GetCalendarEventsParams params,
   ) async {
     try {
       final events = await remoteDataSource.getEventsByMonth(
-        '',
+        userId,
         params.year,
         params.month,
       );
@@ -98,6 +99,15 @@ class EventRepository {
     }
   }
 
+  Future<Either<EventNotFoundFailure, Event>> getEvent(String id) async {
+    try {
+      final event = await remoteDataSource.getEvent(id);
+      return Right(event.toEntity());
+    } catch (e) {
+      return Left(const EventNotFoundFailure());
+    }
+  }
+
   Future<Either<AcceptEventInvitationFailure, Event>> acceptInvitation(
     AcceptEventInvitationParams params,
   ) async {
@@ -105,7 +115,7 @@ class EventRepository {
       final status = params.accept ? 'accepted' : 'rejected';
       await remoteDataSource.updateInvitationStatus(
         params.eventId,
-        '',
+        params.userId,
         status,
       );
       final event = await remoteDataSource.getEvent(params.eventId);

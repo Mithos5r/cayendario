@@ -21,6 +21,10 @@ dependencies:
     path: ../../../domain
   middleware:
     path: ../../../middleware
+  dashboard:
+    path: ../../templates/dashboard
+  calendar:
+    path: ../../templates/calendar
 
 dev_dependencies:
   flutter_test:

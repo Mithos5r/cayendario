@@ -7,12 +7,18 @@ import 'package:fpdart/fpdart.dart' hide Group;
 import 'package:injectable/injectable.dart';
 
 import '../datasources/remote/auth_remote_datasource.dart';
+import '../datasources/remote/user_remote_datasource.dart';
+import '../models/user_model.dart';
 
 @LazySingleton()
 class AuthRepository {
-  AuthRepository({required this.remoteDataSource});
+  AuthRepository({
+    required this.remoteDataSource,
+    required this.userRemoteDataSource,
+  });
 
   final AuthRemoteDataSource remoteDataSource;
+  final UserRemoteDataSource userRemoteDataSource;
 
   Future<Either<AuthFailure, UserProfile>> login(
     String email,
@@ -20,6 +26,7 @@ class AuthRepository {
   ) async {
     try {
       final user = await remoteDataSource.signInWithEmail(email, password);
+      await userRemoteDataSource.saveUserProfile(user);
       return Right(user.toEntity());
     } on FirebaseAuthException catch (e) {
       return Left(_mapAuthError(e));
@@ -31,6 +38,7 @@ class AuthRepository {
   Future<Either<AuthFailure, UserProfile>> loginWithGoogle() async {
     try {
       final user = await remoteDataSource.signInWithGoogle();
+      await userRemoteDataSource.saveUserProfile(user);
       return Right(user.toEntity());
     } on FirebaseAuthException catch (e) {
       return Left(_mapAuthError(e));
@@ -47,6 +55,7 @@ class AuthRepository {
     try {
       final user =
           await remoteDataSource.registerWithEmail(email, password, nombre);
+      await userRemoteDataSource.saveUserProfile(user);
       return Right(user.toEntity());
     } on FirebaseAuthException catch (e) {
       return Left(_mapAuthError(e));
@@ -91,6 +100,27 @@ class AuthRepository {
         return Left(const GetCurrentUserFailure());
       }
       return Right(user.toEntity());
+    } catch (e) {
+      return Left(const GetCurrentUserFailure());
+    }
+  }
+
+  Future<Either<GetCurrentUserFailure, UserProfile>> updateProfile({
+    required String nombre,
+    String? fotoUrl,
+  }) async {
+    try {
+      final userResult = await getCurrentUser();
+      return userResult.fold(
+        (failure) => Left(const GetCurrentUserFailure()),
+        (user) async {
+          final updated = user.copyWith(nombre: nombre, fotoUrl: fotoUrl);
+          final model = UserModel.fromEntity(updated);
+          await userRemoteDataSource.saveUserProfile(model);
+          await remoteDataSource.updateProfileInAuth(nombre, fotoUrl);
+          return Right(updated);
+        },
+      );
     } catch (e) {
       return Left(const GetCurrentUserFailure());
     }

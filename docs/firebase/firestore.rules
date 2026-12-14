@@ -1,0 +1,103 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // --- GROUPS ---
+    match /groups/{groupId} {
+      allow create: if isAuthenticated()
+        && request.resource.data.adminId == request.auth.uid
+        && request.resource.data.memberIds.size() == 1
+        && request.resource.data.memberIds[0] == request.auth.uid;
+
+      allow read: if isAuthenticated();
+
+      allow update: if isAuthenticated() && (
+        // El admin puede gestionar el grupo.
+        resource.data.adminId == request.auth.uid
+        ||
+        // Auto-join: solo cambia memberIds, añade exactamente al usuario actual
+        // y no permite modificar adminId ni añadir a terceros.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+         && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
+         && request.resource.data.memberIds.hasAll(resource.data.memberIds)
+         && !(request.auth.uid in resource.data.memberIds)
+         && request.auth.uid in request.resource.data.memberIds)
+        ||
+        // Auto-leave: solo cambia memberIds y elimina exactamente al usuario actual.
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+         && request.resource.data.memberIds.size() == resource.data.memberIds.size() - 1
+         && resource.data.memberIds.hasAll(request.resource.data.memberIds)
+         && request.auth.uid in resource.data.memberIds
+         && !(request.auth.uid in request.resource.data.memberIds))
+      );
+
+      // El admin puede borrar; el último miembro también puede borrar el grupo.
+      allow delete: if isAuthenticated()
+        && (resource.data.adminId == request.auth.uid
+            || (request.auth.uid in resource.data.memberIds
+                && resource.data.memberIds.size() == 1));
+
+      match /members/{userId} {
+        allow read: if isAuthenticated();
+
+        // Auto-join o invitación del admin. No se puede escribir el doc de otro
+        // usuario sin ser admin del grupo.
+        allow create, update: if isAuthenticated()
+          && (userId == request.auth.uid
+              || request.auth.uid
+                 == get(/databases/$(database)/documents/groups/$(groupId)).data.adminId)
+          && (request.resource.data.addedBy == request.auth.uid
+              || request.auth.uid
+                 == get(/databases/$(database)/documents/groups/$(groupId)).data.adminId);
+
+        allow delete: if isAuthenticated()
+          && (userId == request.auth.uid
+              || request.auth.uid
+                 == get(/databases/$(database)/documents/groups/$(groupId)).data.adminId);
+      }
+    }
+
+    // --- EVENTS ---
+    match /events/{eventId} {
+      allow create: if isAuthenticated()
+        && request.resource.data.creadorId == request.auth.uid;
+
+      allow read: if isAuthenticated()
+        && (resource.data.creadorId == request.auth.uid
+            || request.auth.uid in resource.data.invitedUserIds);
+
+      allow update, delete: if isAuthenticated()
+        && resource.data.creadorId == request.auth.uid;
+
+      match /invitedUsers/{userId} {
+        // Solo el creador y los invitados pueden leer los estados de invitación.
+        allow read: if isAuthenticated()
+          && (get(/databases/$(database)/documents/events/$(eventId)).data.creadorId == request.auth.uid
+              || request.auth.uid
+                 in get(/databases/$(database)/documents/events/$(eventId)).data.invitedUserIds);
+
+        // Un invitado solo puede escribir su propio estado; el creador puede gestionar.
+        allow create, update: if isAuthenticated()
+          && ((userId == request.auth.uid
+               && request.auth.uid
+                  in get(/databases/$(database)/documents/events/$(eventId)).data.invitedUserIds)
+              || get(/databases/$(database)/documents/events/$(eventId)).data.creadorId == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['estado'])
+          && request.resource.data.estado in ['accepted', 'rejected'];
+
+        allow delete: if isAuthenticated()
+          && get(/databases/$(database)/documents/events/$(eventId)).data.creadorId == request.auth.uid;
+      }
+    }
+
+    // --- USERS --- (sin cambios)
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && userId == request.auth.uid;
+    }
+  }
+}

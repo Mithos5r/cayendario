@@ -29,7 +29,7 @@ class DashboardScreen extends ConsumerWidget {
             children: [
               _buildUpcomingEventsSection(context, theme, colors, upcomingAsync),
               const SizedBox(height: 24),
-              _buildGroupsSection(context, theme, colors, groupsAsync),
+              _buildGroupsSection(context, theme, colors, groupsAsync, ref),
               const SizedBox(height: 24),
               _buildMiniCalendarSection(context, theme, colors),
             ],
@@ -59,9 +59,7 @@ class DashboardScreen extends ConsumerWidget {
           children: [
             Text(
               'Próximos eventos',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: theme.textTheme.titleMedium,
             ),
             TextButton(
               onPressed: () => context.go('/calendar'),
@@ -128,15 +126,25 @@ class DashboardScreen extends ConsumerWidget {
     ThemeData theme,
     ColorScheme colors,
     AsyncValue<GroupList> groupsAsync,
+    WidgetRef ref,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Tus grupos',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Tus grupos',
+              style: theme.textTheme.titleMedium,
+            ),
+            groupsAsync.asData?.value.groups.isNotEmpty == true
+                ? TextButton(
+                    onPressed: () => context.go('/groups'),
+                    child: const Text('Ver todo'),
+                  )
+                : const SizedBox.shrink(),
+          ],
         ),
         const SizedBox(height: 8),
         groupsAsync.when(
@@ -211,29 +219,54 @@ class DashboardScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Calendario',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+            Text(
+              'Calendario',
+              style: theme.textTheme.titleMedium,
+            ),
         const SizedBox(height: 8),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: Consumer(
               builder: (context, ref, _) {
-                final eventsAsync = ref.watch(upcomingEventsProvider);
-                final eventDates = eventsAsync.asData?.value.events
-                        .map((e) => DateTime(e.fecha.year, e.fecha.month, e.fecha.day))
-                        .toSet() ??
-                    <DateTime>{};
-                return MiniCalendar(eventDates: eventDates);
+                final eventsAsync = ref.watch(monthEventsProvider);
+                final eventColorMap = _buildEventColorMap(
+                  eventsAsync.asData?.value.events ?? [],
+                  colors.primary,
+                );
+                return MiniCalendar(eventDates: eventColorMap);
               },
             ),
           ),
         ),
       ],
     );
+  }
+
+  Map<DateTime, ({Set<Color> colors, int count})> _buildEventColorMap(
+    List<Event> events,
+    Color defaultColor,
+  ) {
+    final map = <DateTime, ({Set<Color> colors, int count})>{};
+    for (final event in events) {
+      final start = DateTime(event.fecha.year, event.fecha.month, event.fecha.day);
+      final end = event.fechaFin != null
+          ? DateTime(event.fechaFin!.year, event.fechaFin!.month, event.fechaFin!.day)
+          : start;
+      final color = event.color != null
+          ? Color(int.parse(event.color!, radix: 16))
+          : defaultColor;
+      for (var d = DateTime(start.year, start.month, start.day);
+          !d.isAfter(end);
+          d = DateTime(d.year, d.month, d.day + 1)) {
+        final existing = map[d];
+        if (existing == null) {
+          map[d] = (colors: {color}, count: 1);
+        } else {
+          map[d] = (colors: {...existing.colors, color}, count: existing.count + 1);
+        }
+      }
+    }
+    return map;
   }
 }

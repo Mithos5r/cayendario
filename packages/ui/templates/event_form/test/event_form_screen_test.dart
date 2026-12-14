@@ -18,7 +18,6 @@ void main() {
     expect(find.text('Fecha'), findsOneWidget);
     expect(find.text('Hora'), findsOneWidget);
     expect(find.text('Todo el día'), findsOneWidget);
-    expect(find.text('Invitar personas'), findsOneWidget);
     expect(find.text('Invitar grupos'), findsOneWidget);
     expect(find.text('Más opciones'), findsOneWidget);
   });

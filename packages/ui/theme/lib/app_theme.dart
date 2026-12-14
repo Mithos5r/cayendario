@@ -8,6 +8,7 @@ abstract final class AppTheme {
 
   // ─── Shapes ──────────────────────────────────────────────
   static const BorderRadius sm = BorderRadius.all(Radius.circular(4));
+  static const BorderRadius xsm = BorderRadius.all(Radius.circular(8));
   static const BorderRadius md = BorderRadius.all(Radius.circular(12));
   static const BorderRadius lg = BorderRadius.all(Radius.circular(16));
   static const BorderRadius xl = BorderRadius.all(Radius.circular(24));
@@ -19,7 +20,10 @@ abstract final class AppTheme {
 
   // ─── Typography ──────────────────────────────────────────
   static TextTheme _buildTextTheme(ColorScheme colors) {
-    final base = GoogleFonts.plusJakartaSansTextTheme();
+    final base = GoogleFonts.plusJakartaSansTextTheme().apply(
+      bodyColor: colors.onSurface,
+      displayColor: colors.onSurface,
+    );
     return base.copyWith(
       // Headlines: semibold (w600), 28-32px
       headlineLarge: base.headlineLarge?.copyWith(
@@ -81,6 +85,18 @@ abstract final class AppTheme {
         height: 1.33,
         letterSpacing: 0.5,
       ),
+      bodySmall: base.bodySmall?.copyWith(
+        fontWeight: FontWeight.w400,
+        fontSize: 12,
+        height: 1.33,
+        letterSpacing: 0.4,
+      ),
+      labelSmall: base.labelSmall?.copyWith(
+        fontWeight: FontWeight.w500,
+        fontSize: 11,
+        height: 1.45,
+        letterSpacing: 0.5,
+      ),
     );
   }
 
@@ -89,10 +105,7 @@ abstract final class AppTheme {
     return InputDecorationTheme(
       filled: true,
       fillColor: colors.surfaceContainerHighest,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 14,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(8),
@@ -105,40 +118,28 @@ abstract final class AppTheme {
           topLeft: Radius.circular(8),
           topRight: Radius.circular(8),
         ),
-        borderSide: BorderSide(
-          color: colors.outline,
-          width: 1,
-        ),
+        borderSide: BorderSide(color: colors.outline, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(8),
           topRight: Radius.circular(8),
         ),
-        borderSide: BorderSide(
-          color: colors.primary,
-          width: 2,
-        ),
+        borderSide: BorderSide(color: colors.primary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(8),
           topRight: Radius.circular(8),
         ),
-        borderSide: BorderSide(
-          color: colors.error,
-          width: 1,
-        ),
+        borderSide: BorderSide(color: colors.error, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(8),
           topRight: Radius.circular(8),
         ),
-        borderSide: BorderSide(
-          color: colors.error,
-          width: 2,
-        ),
+        borderSide: BorderSide(color: colors.error, width: 2),
       ),
     );
   }
@@ -184,7 +185,7 @@ abstract final class AppTheme {
       elevation: 1,
       shadowColor: colors.primary.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(borderRadius: lg),
-      color: colors.surface,
+      color: colors.surfaceContainerHigh,
     );
   }
 

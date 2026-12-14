@@ -3,7 +3,8 @@ import 'package:dashboard/dashboard.dart';
 import 'package:event_form/event_form.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:groups/groups.dart';
+import 'package:groups/groups.dart' hide myGroupsProvider, currentUserProvider;
+import 'package:groups/providers/groups_provider.dart' as gprov;
 import 'package:login/login.dart';
 import 'package:profile/profile.dart';
 
@@ -78,7 +79,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/event/add',
-        builder: (_, _) => const EventFormScreen(),
+        builder: (_, state) {
+          final dateStr = state.uri.queryParameters['date'];
+          final initialDate = dateStr != null ? DateTime.tryParse(dateStr) : null;
+          return EventFormScreen(initialDate: initialDate);
+        },
       ),
       GoRoute(
         path: '/event/:id',
@@ -96,7 +101,24 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   );
 
   ref.listen(authNotifierProvider, (prev, next) {
-    if (prev?.status != next.status) router.refresh();
+    if (prev?.status != next.status) {
+      if (prev?.status == AuthStatus.authenticated &&
+          next.status == AuthStatus.unauthenticated) {
+        ref.invalidate(upcomingEventsProvider);
+        ref.invalidate(myGroupsProvider);
+        ref.invalidate(monthEventsProvider);
+        ref.invalidate(gprov.myGroupsProvider);
+        ref.invalidate(gprov.currentUserProvider);
+        ref.invalidate(gprov.groupDetailProvider);
+        ref.invalidate(gprov.groupMembersProvider);
+        ref.invalidate(currentUserProvider);
+        ref.invalidate(calendarEventsProvider);
+        ref.invalidate(eventDetailProvider);
+        ref.invalidate(searchUsersProvider);
+        ref.invalidate(myGroupsForEventProvider);
+      }
+      router.refresh();
+    }
   });
 
   return router;

@@ -56,7 +56,45 @@ class GroupRemoteDataSource {
     final data = doc.data()!;
     final members = List<String>.from(data['memberIds'] as List);
     members.remove(userId);
-    await _groups.doc(groupId).update({'memberIds': members});
+
     await doc.reference.collection('members').doc(userId).delete();
+
+    if (members.isEmpty) {
+      await _groups.doc(groupId).delete();
+    } else {
+      final updateData = <String, dynamic>{'memberIds': members};
+      if (data['adminId'] == userId) {
+        updateData['adminId'] = members.first;
+      }
+      await _groups.doc(groupId).update(updateData);
+    }
+  }
+
+  Future<GroupModel> joinGroupWithCode(
+    String code,
+    String userId,
+    String addedBy,
+  ) async {
+    final snapshot =
+        await _groups.where('codigoInvitacion', isEqualTo: code).limit(1).get();
+    if (snapshot.docs.isEmpty) {
+      throw Exception('Código de grupo inválido');
+    }
+    final doc = snapshot.docs.first;
+    final data = doc.data();
+
+    final memberIds = List<String>.from(data['memberIds'] as List);
+    if (memberIds.contains(userId)) {
+      throw Exception('Ya eres miembro de este grupo');
+    }
+    memberIds.add(userId);
+
+    await doc.reference.collection('members').doc(userId).set({
+      'fechaUnion': DateTime.now(),
+      'addedBy': addedBy,
+    });
+    await doc.reference.update({'memberIds': memberIds});
+
+    return GroupModel.fromMap(data, doc.id);
   }
 }

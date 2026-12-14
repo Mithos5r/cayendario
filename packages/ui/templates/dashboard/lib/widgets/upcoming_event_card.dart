@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_theme/ui_theme.dart';
 
 class UpcomingEventCard extends StatelessWidget {
   const UpcomingEventCard({
@@ -31,7 +32,7 @@ class UpcomingEventCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppTheme.lg,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(

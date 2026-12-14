@@ -5,14 +5,22 @@ import 'package:injectable/injectable.dart';
 
 @LazySingleton(as: GetMyGroupsUseCase)
 class GetMyGroupsMiddleware extends GetMyGroupsUseCase {
-  GetMyGroupsMiddleware({required this.groupRepository});
+  GetMyGroupsMiddleware({
+    required this.groupRepository,
+    required this.authRepository,
+  });
 
   final GroupRepository groupRepository;
+  final AuthRepository authRepository;
 
   @override
   Future<Either<GetMyGroupsFailure, GroupList>> execute(
     GetMyGroupsParams params,
-  ) {
-    return groupRepository.getMyGroups();
+  ) async {
+    final userResult = await authRepository.getCurrentUser();
+    return userResult.fold(
+      (failure) => Left(const GetMyGroupsFailure()),
+      (user) => groupRepository.getMyGroups(user.id),
+    );
   }
 }

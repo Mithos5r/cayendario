@@ -7,9 +7,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:middleware/middleware.dart';
 
 class MockEventRepository extends Mock implements EventRepository {}
+class MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
   late MockEventRepository mockRepo;
+  late MockAuthRepository mockAuthRepo;
   late CreateEventMiddleware middleware;
 
   setUpAll(() {
@@ -20,7 +22,11 @@ void main() {
 
   setUp(() {
     mockRepo = MockEventRepository();
-    middleware = CreateEventMiddleware(eventRepository: mockRepo);
+    mockAuthRepo = MockAuthRepository();
+    middleware = CreateEventMiddleware(
+      eventRepository: mockRepo,
+      authRepository: mockAuthRepo,
+    );
   });
 
   final params = CreateEventParams(
@@ -36,6 +42,11 @@ void main() {
 
   group('CreateEventMiddleware', () {
     test('returns Event on success', () async {
+      when(() => mockAuthRepo.getCurrentUser()).thenAnswer(
+        (_) async => Right(
+          const UserProfile(id: 'user1', email: 'test@test.com', nombre: 'Test'),
+        ),
+      );
       when(() => mockRepo.createEvent(any()))
           .thenAnswer((_) async => Right(event));
 
@@ -44,8 +55,22 @@ void main() {
     });
 
     test('returns CreateEventFailure on error', () async {
+      when(() => mockAuthRepo.getCurrentUser()).thenAnswer(
+        (_) async => Right(
+          const UserProfile(id: 'user1', email: 'test@test.com', nombre: 'Test'),
+        ),
+      );
       when(() => mockRepo.createEvent(any()))
           .thenAnswer((_) async => Left(const CreateEventFailure()));
+
+      final result = await middleware.execute(params);
+      expect(result.isLeft(), true);
+    });
+
+    test('returns CreateEventFailure when getCurrentUser fails', () async {
+      when(() => mockAuthRepo.getCurrentUser()).thenAnswer(
+        (_) async => Left(const GetCurrentUserFailure()),
+      );
 
       final result = await middleware.execute(params);
       expect(result.isLeft(), true);

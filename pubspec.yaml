@@ -20,9 +20,6 @@ workspace:
   - packages/ui/templates/profile
   - cayendario
 
-dependency_overrides:
-  meta: ^1.18.1
-
 melos:
   scripts:
     analyze:

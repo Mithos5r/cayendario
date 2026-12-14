@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:login/login.dart';
+import 'package:ui_theme/ui_theme.dart';
 
 import '../providers/profile_provider.dart';
 
@@ -103,8 +104,14 @@ class ProfileScreen extends ConsumerWidget {
                 context,
                 icon: Icons.palette_outlined,
                 title: 'Tema',
-                trailing: const Text('Seguir sistema'),
-                onTap: () => _showThemePicker(context),
+                trailing: Text(
+                  switch (ref.watch(themeModeProvider)) {
+                    ThemeMode.light => 'Claro',
+                    ThemeMode.dark => 'Oscuro',
+                    _ => 'Seguir sistema',
+                  },
+                ),
+                onTap: () => _showThemePicker(context, ref),
               ),
               const Divider(height: 1),
               _buildMenuItem(
@@ -200,8 +207,8 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  void _showThemePicker(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+  void _showThemePicker(BuildContext context, WidgetRef ref) {
+    final currentMode = ref.watch(themeModeProvider);
     showModalBottomSheet(
       context: context,
       builder: (sheetContext) => Padding(
@@ -212,30 +219,31 @@ class ProfileScreen extends ConsumerWidget {
             Text('Tema',
                 style: Theme.of(sheetContext).textTheme.titleMedium),
             const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.light_mode),
-              title: const Text('Claro'),
-              trailing: Icon(Icons.check,
-                  color: colors.primary, size: 20),
-              onTap: () => Navigator.of(sheetContext).pop(),
-            ),
-            ListTile(
-              leading: const Icon(Icons.dark_mode),
-              title: const Text('Oscuro'),
-              trailing: Icon(Icons.check,
-                  color: Colors.transparent, size: 20),
-              onTap: () => Navigator.of(sheetContext).pop(),
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings_brightness),
-              title: const Text('Seguir sistema'),
-              trailing: Icon(Icons.check,
-                  color: Colors.transparent, size: 20),
-              onTap: () => Navigator.of(sheetContext).pop(),
-            ),
+            _themeOption(sheetContext, ref, 'Claro', Icons.light_mode,
+                ThemeMode.light, currentMode),
+            _themeOption(sheetContext, ref, 'Oscuro', Icons.dark_mode,
+                ThemeMode.dark, currentMode),
+            _themeOption(sheetContext, ref, 'Seguir sistema',
+                Icons.settings_brightness, ThemeMode.system, currentMode),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _themeOption(BuildContext sheetContext, WidgetRef ref, String label,
+      IconData icon, ThemeMode mode, ThemeMode currentMode) {
+    final colors = Theme.of(sheetContext).colorScheme;
+    final isSelected = mode == currentMode;
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(label),
+      trailing: Icon(Icons.check,
+          color: isSelected ? colors.primary : Colors.transparent, size: 20),
+      onTap: () {
+        ref.read(themeModeProvider.notifier).setThemeMode(mode);
+        Navigator.of(sheetContext).pop();
+      },
     );
   }
 

@@ -1,17 +1,24 @@
-# cayendario
+# Cayendario
 
-A new Flutter project.
+Aplicación Flutter para compartir eventos con amigos y grupos. Este paquete contiene la app, la composición de dependencias, el router, el tema y las Cloud Functions.
 
-## Getting Started
+La arquitectura, la puesta en marcha y la documentación completa están en el [README raíz](../README.md).
 
-This project is a starting point for a Flutter application.
+## Ejecutar
 
-A few resources to get you started if this is your first Flutter project:
+Desde la raíz del repositorio:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```bash
+melos bootstrap
+cd cayendario
+flutterfire configure --project=<tu-proyecto-firebase>
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Cloud Functions
+
+```bash
+cd cayendario/functions
+npm install
+npm run build
+```

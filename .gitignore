@@ -1,8 +1,11 @@
+# Local agent/workspace tooling
+.opencode/
+skills/
+
 # Flutter/Dart
 .dart_tool/
 .packages
 build/
-pubspec.lock
 
 # IDE
 .idea/
@@ -13,8 +16,25 @@ pubspec.lock
 .DS_Store
 Thumbs.db
 
-# Environment
+# Environment and credentials
 .env*
+*.jks
+*.keystore
+key.properties
+*.p12
+*.p8
+*.pem
+*.mobileprovision
+serviceAccountKey.json
+GoogleService-Info.plist
+google-services.json
+firebase_options.dart
+.firebaserc
+cayendario/firebase.json
+
+# Node / Cloud Functions
+node_modules/
+cayendario/functions/lib/
 
 # Flutter plugins
 .flutter-plugins

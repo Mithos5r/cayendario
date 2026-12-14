@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ui_theme/ui_theme.dart';
 
 class GoogleSignInButton extends StatelessWidget {
   const GoogleSignInButton({
@@ -33,7 +34,7 @@ class GoogleSignInButton extends StatelessWidget {
           side: BorderSide(color: colors.outline),
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppTheme.md,
           ),
         ),
       ),

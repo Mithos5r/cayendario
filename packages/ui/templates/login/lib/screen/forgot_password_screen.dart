@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ui_theme/ui_theme.dart';
 
 import '../providers/auth_provider.dart';
 import '../widgets/auth_text_field.dart';
@@ -54,8 +55,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     width: 100,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(24),
+                        color: colors.primaryContainer,
+                        borderRadius: AppTheme.xl,
                     ),
                     child: Icon(
                       Icons.lock_reset_rounded,
@@ -107,23 +108,25 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                         _emailController.text.trim());
                                 if (error == null && mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: const Text(
-                                          'Revisa tu correo'),
-                                      backgroundColor: Colors.green,
-                                    ),
+                                  SnackBar(
+                                    content: Text(
+                                        'Revisa tu correo',
+                                        style: TextStyle(
+                                            color: colors.onPrimary)),
+                                    backgroundColor: colors.primary,
+                                  ),
                                   );
                                   context.go('/login');
                                 }
                               }
                             },
                       child: authState.isLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: colors.onPrimary,
                               ),
                             )
                           : const Text('Send Reset Link'),

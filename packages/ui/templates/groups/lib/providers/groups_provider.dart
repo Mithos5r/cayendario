@@ -1,8 +1,15 @@
+import 'package:cool_bedrock/cool_bedrock.dart' hide Group;
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 
 final getIt = GetIt.instance;
+
+final currentUserProvider = FutureProvider<UserProfile?>((ref) async {
+  final useCase = getIt<GetCurrentUserUseCase>();
+  final result = await useCase.execute(const NoParams());
+  return result.fold((_) => null, (user) => user);
+});
 
 final myGroupsProvider = FutureProvider<GroupList>((ref) async {
   final useCase = getIt<GetMyGroupsUseCase>();
@@ -22,3 +29,18 @@ final groupDetailProvider =
     (group) => group,
   );
 });
+
+final groupMembersProvider =
+    FutureProvider.family<Map<String, UserProfile>, List<String>>(
+  (ref, memberIds) async {
+    if (memberIds.isEmpty) return {};
+    final useCase = getIt<GetUsersByIdsUseCase>();
+    final result = await useCase.execute(
+      GetUsersByIdsParams(userIds: memberIds),
+    );
+    return result.fold(
+      (_) => <String, UserProfile>{},
+      (list) => {for (final user in list.users) user.id: user},
+    );
+  },
+);

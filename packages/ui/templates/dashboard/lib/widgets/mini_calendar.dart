@@ -6,7 +6,7 @@ class MiniCalendar extends StatefulWidget {
     this.eventDates = const {},
   });
 
-  final Set<DateTime> eventDates;
+  final Map<DateTime, ({Set<Color> colors, int count})> eventDates;
 
   @override
   State<MiniCalendar> createState() => _MiniCalendarState();
@@ -73,12 +73,7 @@ class _MiniCalendarState extends State<MiniCalendar> {
             final isToday = date.year == now.year &&
                 date.month == now.month &&
                 date.day == now.day;
-            final hasEvent = widget.eventDates.any(
-              (d) =>
-                  d.year == date.year &&
-                  d.month == date.month &&
-                  d.day == date.day,
-            );
+            final eventInfo = widget.eventDates[date];
 
             return Center(
               child: Container(
@@ -98,17 +93,10 @@ class _MiniCalendarState extends State<MiniCalendar> {
                         fontWeight: isToday ? FontWeight.w600 : null,
                       ),
                     ),
-                    if (hasEvent && !isToday)
+                    if (eventInfo != null && !isToday)
                       Positioned(
                         bottom: 4,
-                        child: Container(
-                          width: 4,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: colors.primary,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
+                        child: _buildEventIndicator(eventInfo.colors, eventInfo.count),
                       ),
                   ],
                 ),
@@ -116,6 +104,49 @@ class _MiniCalendarState extends State<MiniCalendar> {
             );
           },
         ),
+      ],
+    );
+  }
+
+  Widget _buildEventIndicator(Set<Color> distinctColors, int totalCount) {
+    final colorList = distinctColors.toList();
+    final displayColors = colorList.take(2).toList();
+    final extraCount = totalCount - displayColors.length;
+
+    if (extraCount <= 0 && displayColors.length == 1) {
+      return Container(
+        width: 4,
+        height: 4,
+        decoration: BoxDecoration(
+          color: displayColors.first,
+          shape: BoxShape.circle,
+        ),
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (int i = 0; i < displayColors.length; i++)
+          Padding(
+            padding: EdgeInsets.only(
+              right: i < displayColors.length - 1 || extraCount > 0 ? 1.5 : 0,
+            ),
+            child: Container(
+              width: 3,
+              height: 3,
+              decoration: BoxDecoration(
+                color: displayColors[i],
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        if (extraCount > 0)
+          Text(
+            '+$extraCount',
+            style: const TextStyle(fontSize: 6, fontWeight: FontWeight.w600, height: 1),
+          ),
       ],
     );
   }
